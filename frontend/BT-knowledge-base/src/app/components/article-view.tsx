@@ -63,7 +63,7 @@ export function ArticleView() {
       <div className="h-full flex flex-col items-center justify-center bg-background px-8 text-center">
         <div className="label-caps text-[11px] text-bronze mb-3">Ошибка</div>
         <h2 className="text-[24px] font-bold text-foreground">Статья не найдена</h2>
-        <Link to="/" className="btn-secondary mt-6">
+        <Link to="/docs" className="btn-secondary mt-6">
           <ArrowLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
           К списку статей
         </Link>
@@ -82,7 +82,7 @@ export function ArticleView() {
         <div className="max-w-[880px] mx-auto">
           <div className="flex items-center justify-between gap-4">
             <Link
-              to="/"
+              to="/docs"
               className="inline-flex items-center gap-2 label-caps text-[11px] text-bronze hover:text-foreground transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />

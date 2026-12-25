@@ -1,8 +1,10 @@
-import { Search, X, LucideIcon } from 'lucide-react';
+import { Link } from 'react-router';
+import { Search, X, ArrowLeft, LucideIcon } from 'lucide-react';
 
 interface PageHeaderProps {
   title: string;
   subtitle: string;
+  backLink?: { label: string; to: string };
   searchQuery: string;
   setSearchQuery: (query: string) => void;
   searchPlaceholder?: string;
@@ -21,6 +23,7 @@ interface PageHeaderProps {
 export function PageHeader({
   title,
   subtitle,
+  backLink,
   searchQuery,
   setSearchQuery,
   searchPlaceholder = 'Поиск...',
@@ -34,6 +37,15 @@ export function PageHeader({
   return (
     <header className="bg-background border-b border-border px-8 lg:px-12 pt-10 pb-8">
       <div className="max-w-5xl">
+        {backLink && (
+          <Link
+            to={backLink.to}
+            className="inline-flex items-center gap-2 label-caps text-[11px] text-bronze hover:text-foreground transition-colors mb-6"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+            {backLink.label}
+          </Link>
+        )}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             {subtitle && (

@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router';
+import { Plus, Search, ArrowLeft } from 'lucide-react';
 import { ArticleListItem, AIAnswer } from '../../types';
 import { fetchArticles } from '../../api/client';
 import { PageHeader } from '../ui/page-header';
+import { getDepartmentBySlug, getDocTypeByKey } from '../../data/departments';
 import { AIChatSection } from './AIChatSection';
 import { ArticleCard } from './ArticleCard';
 import { UploadDialog } from './UploadDialog';
@@ -10,11 +12,20 @@ import { UploadDialog } from './UploadDialog';
 const categories = ['Все', 'Инструкции', 'Регламенты', 'Документы', 'Приказы', 'Прочие'];
 
 export function ArticlesList() {
+  const [searchParams] = useSearchParams();
+  const department = getDepartmentBySlug(searchParams.get('department'));
+  const docType = getDocTypeByKey(searchParams.get('type'));
+
   const [articles, setArticles] = useState<ArticleListItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('Все');
+  const [selectedCategory, setSelectedCategory] = useState(docType?.category || 'Все');
   const [isLoading, setIsLoading] = useState(true);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
+
+  // При переходе из карточки отдела с конкретным типом документа — выбираем нужную вкладку
+  useEffect(() => {
+    setSelectedCategory(docType?.category || 'Все');
+  }, [docType?.category]);
 
   // AI State (глобальный чат отключён, используется саммаризация внутри статьи)
   const [aiAnswer, setAiAnswer] = useState<AIAnswer | null>(null);
@@ -36,7 +47,16 @@ export function ArticlesList() {
     loadArticles();
   }, [loadArticles]);
 
-  const filteredArticles = articles.filter((article) => {
+  // Документы отдела: пока материалы есть только у Отдела контента
+  const departmentArticles = department
+    ? articles.filter(a => department.categories.includes(a.category))
+    : articles;
+
+  const activeCategoryCount = selectedCategory === 'Все'
+    ? departmentArticles.length
+    : departmentArticles.filter(a => a.category === selectedCategory).length;
+
+  const filteredArticles = departmentArticles.filter((article) => {
     const matchesCategory = selectedCategory === 'Все' || article.category === selectedCategory;
     if (!matchesCategory) return false;
 
@@ -72,15 +92,16 @@ export function ArticlesList() {
     return title.includes(query);
   });
 
-  const activeCategoryCount = selectedCategory === 'Все'
-    ? articles.length
-    : articles.filter(a => a.category === selectedCategory).length;
-
   return (
     <div className="h-full flex flex-col bg-background">
       <PageHeader
-        title="База знаний"
-        subtitle={`Каталог · ${activeCategoryCount} ${activeCategoryCount === 1 ? 'документ' : 'документов'}`}
+        title={department ? department.name : 'База знаний'}
+        subtitle={
+          department
+            ? `${docType ? docType.label : 'Все документы'} · ${activeCategoryCount} ${activeCategoryCount === 1 ? 'документ' : 'документов'}`
+            : `Каталог · ${activeCategoryCount} ${activeCategoryCount === 1 ? 'документ' : 'документов'}`
+        }
+        backLink={department ? { label: 'Все отделы', to: '/' } : undefined}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         searchPlaceholder="Найти инструкцию по названию..."
@@ -137,10 +158,27 @@ export function ArticlesList() {
             ) : filteredArticles.length === 0 ? (
               <div className="py-24 flex flex-col items-center text-center">
                 <Search className="w-6 h-6 text-bronze mb-5" strokeWidth={1.5} aria-hidden="true" />
-                <h3 className="text-[18px] font-semibold text-foreground">Ничего не найдено</h3>
-                <p className="text-[14px] text-bronze mt-2 max-w-[380px]">
-                  Попробуйте изменить запрос или выбрать другую категорию.
-                </p>
+                {department && !searchQuery ? (
+                  <>
+                    <h3 className="text-[18px] font-semibold text-foreground">
+                      {docType ? `Пока нет документов раздела «${docType.label}»` : 'Пока нет документов'}
+                    </h3>
+                    <p className="text-[14px] text-bronze mt-2 max-w-[420px]">
+                      В отделе «{department.name}» ещё нет загруженных материалов. Загляните позже или откройте другой отдел.
+                    </p>
+                    <Link to="/" className="btn-secondary mt-6">
+                      <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                      Все отделы
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <h3 className="text-[18px] font-semibold text-foreground">Ничего не найдено</h3>
+                    <p className="text-[14px] text-bronze mt-2 max-w-[380px]">
+                      Попробуйте изменить запрос или выбрать другую категорию.
+                    </p>
+                  </>
+                )}
               </div>
             ) : (
               <div>

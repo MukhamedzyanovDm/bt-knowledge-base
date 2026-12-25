@@ -1,0 +1,49 @@
+import { Link } from 'react-router';
+import { DEPARTMENTS, DOC_TYPES } from '../data/departments';
+
+export function Departments() {
+  return (
+    <div className="h-full flex flex-col bg-background">
+      <header className="px-8 lg:px-12 pt-10 pb-8 border-b border-border flex-shrink-0">
+        <div className="max-w-5xl">
+          <h1 className="text-[28px] sm:text-[32px] font-bold tracking-[-0.02em] leading-[1.05] text-foreground">
+            Отделы компании
+          </h1>
+          <p className="text-[14.5px] text-bronze mt-2.5 leading-snug">
+            Выберите отдел, чтобы открыть его инструкции, регламенты и другие документы.
+          </p>
+        </div>
+      </header>
+
+      <div className="flex-1 overflow-y-auto">
+        <div className="px-8 lg:px-12 py-8 pb-16">
+          <div className="max-w-5xl grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {DEPARTMENTS.map((department) => (
+              <section
+                key={department.slug}
+                className="bg-card border border-border rounded-[8px] p-5 sm:p-6 flex flex-col"
+              >
+                <h2 className="text-[18px] font-semibold leading-tight tracking-[-0.01em] text-foreground text-balance">
+                  {department.name}
+                </h2>
+
+                <ul className="mt-5 pt-3 border-t border-border flex flex-col">
+                  {DOC_TYPES.map((docType) => (
+                    <li key={docType.key}>
+                      <Link
+                        to={`/docs?department=${department.slug}&type=${docType.key}`}
+                        className="flex items-center py-1.5 text-[14.5px] text-bronze hover:text-tertiary-text transition-colors"
+                      >
+                        {docType.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

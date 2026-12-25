@@ -1,17 +1,21 @@
 import { Outlet, Link, useLocation } from 'react-router';
-import { FileText, Users, LogOut } from 'lucide-react';
+import { Building2, FileText, Users, LogOut } from 'lucide-react';
 
 export function Layout() {
   const location = useLocation();
 
   const navItems = [
-    { path: '/', label: 'Статьи', icon: FileText },
+    { path: '/', label: 'Отделы', icon: Building2 },
+    { path: '/docs', label: 'Документы', icon: FileText },
     { path: '/users', label: 'Пользователи', icon: Users },
   ];
 
   const isActive = (path: string) => {
     if (path === '/') {
-      return location.pathname === '/' || location.pathname.startsWith('/articles/');
+      return location.pathname === '/';
+    }
+    if (path === '/docs') {
+      return location.pathname.startsWith('/docs') || location.pathname.startsWith('/articles/');
     }
     return location.pathname.startsWith(path);
   };
