@@ -14,6 +14,7 @@
 ## 2. Репозиторий и запуск
 
 - Git: локально в корне проекта, ветка `main`.
+- Архитектура backend, API, RAG, концепт «Исправить по кейсу» и инструкция по локальному развёртыванию: `ARCHITECTURE.md`.
 - Remote (публичный): https://github.com/MukhamedzyanovDm/bt-knowledge-base
 - После каждого шага: `git add -A && git commit && git push`.
 - Запуск (из корня):
