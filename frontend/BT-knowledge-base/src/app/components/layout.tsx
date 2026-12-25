@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router';
-import { Buildings, FileText, Sparkle, ChartBar, Users, SignOut, List, X } from '@phosphor-icons/react';
+import { Buildings, FileText, Sparkle, ChartBar, Users, GearSix, SignOut, List, X } from '@phosphor-icons/react';
 import { useAuth } from '../auth';
 
 export function Layout() {
@@ -35,6 +35,7 @@ export function Layout() {
     { path: '/ask', label: 'ИИ-поиск', icon: Sparkle },
     { path: '/dashboard', label: 'Дашборд', icon: ChartBar },
     ...(can('manageUsers') ? [{ path: '/users', label: 'Пользователи', icon: Users }] : []),
+    ...(can('manageSettings') ? [{ path: '/settings', label: 'Настройки', icon: GearSix }] : []),
   ];
 
   const isActive = (path: string) => {

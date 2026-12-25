@@ -8,6 +8,7 @@ import { ArticleView } from '@/app/components/article-view';
 import { ArticleEditor } from '@/app/components/article-editor';
 import { ArticleImprove } from '@/app/components/article-improve';
 import { UserManagement } from '@/app/components/user-management';
+import { Settings } from '@/app/components/settings';
 import { ProtectedLayout } from '@/app/auth';
 
 export const router = createBrowserRouter([
@@ -50,6 +51,10 @@ export const router = createBrowserRouter([
       {
         path: 'users',
         Component: UserManagement,
+      },
+      {
+        path: 'settings',
+        Component: Settings,
       },
     ],
   },

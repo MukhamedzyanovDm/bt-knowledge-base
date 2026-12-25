@@ -3,7 +3,7 @@ import { Navigate } from 'react-router';
 import { MOCK_USERS, ROLE_LABELS, type AppUser, type UserRole } from './data/users';
 import { Layout } from './components/layout';
 
-type Permission = 'edit' | 'manageUsers';
+type Permission = 'edit' | 'manageUsers' | 'manageSettings';
 
 const STORAGE_KEY = 'bt-kb-user';
 
@@ -98,7 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const can = (permission: Permission): boolean => {
     if (!user) return false;
-    if (permission === 'manageUsers') return user.role === 'admin';
+    if (permission === 'manageUsers' || permission === 'manageSettings') return user.role === 'admin';
     return user.role === 'editor' || user.role === 'admin';
   };
 
