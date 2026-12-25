@@ -32,7 +32,7 @@ export const DEPARTMENTS: Department[] = [
   { slug: 'hr', name: 'Отдел кадров', icon: User, categories: [] },
   { slug: 'logistics', name: 'Отдел логистики', icon: Truck, categories: [] },
   { slug: 'warehouse', name: 'Склад', icon: Package, categories: [] },
-  { slug: 'audit', name: 'Контрольно-ревизионный отдел', icon: ClipboardText, categories: [] },
+  { slug: 'audit', name: 'Контрольно‑ревизионный отдел', icon: ClipboardText, categories: [] },
 ];
 
 export function getDepartmentBySlug(slug?: string | null) {
