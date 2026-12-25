@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { ShieldCheck, LogIn, Mail, Lock } from 'lucide-react';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
 
 export function Login() {
   const navigate = useNavigate();
@@ -9,81 +9,89 @@ export function Login() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Simplified login - for current stage just let people in
+    // Упрощённый вход на текущем этапе: авторизация и роли подключаются отдельно
     navigate('/');
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
-      <div className="w-full max-w-md">
-        <div className="bg-white rounded-2xl shadow-xl border border-gray-200 p-10 overflow-hidden relative">
-          {/* Accent decoration */}
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
+    <div className="min-h-screen flex bg-background text-foreground">
+      {/* Ink panel */}
+      <aside className="hidden lg:flex w-[46%] bg-foreground flex-col justify-between p-14">
+        <div>
+          <div className="font-display font-bold text-[18px] leading-none text-white">BlackTyres</div>
+          <div className="label-caps text-[11px] text-[#B9B2A6] mt-2.5">Knowledge Base</div>
+        </div>
 
-          {/* Header */}
-          <div className="text-center mb-10">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-6">
-              <ShieldCheck className="w-8 h-8 text-blue-600" />
-            </div>
-            <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">BlackTyres KB</h1>
-            <p className="text-sm text-gray-500 mt-2 font-medium">База Знаний для сотрудников</p>
+        <div className="max-w-[440px]">
+          <div className="w-10 h-[3px] bg-tertiary mb-8" aria-hidden="true" />
+          <h1 className="text-[42px] leading-[1.08] font-bold tracking-[-0.025em] text-white text-balance">
+            База знаний, которая отвечает на вопросы
+          </h1>
+          <p className="mt-6 text-[15px] leading-relaxed text-[#B9B2A6] max-w-[380px]">
+            Инструкции, регламенты и приказы в одном каталоге. ИИ-ассистент подскажет главное в каждой статье.
+          </p>
+        </div>
+
+        <div className="label-caps text-[11px] text-[#B9B2A6]">Только для сотрудников BlackTyres</div>
+      </aside>
+
+      {/* Form */}
+      <main className="flex-1 flex items-center justify-center px-6 py-14">
+        <div className="w-full max-w-[360px]">
+          <div className="lg:hidden mb-10">
+            <div className="font-display font-bold text-[17px] leading-none text-foreground">BlackTyres</div>
+            <div className="label-caps text-[11px] text-bronze mt-2">База знаний</div>
           </div>
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">
+          <div className="label-caps text-[11px] text-bronze mb-3">Вход в систему</div>
+          <h2 className="text-[32px] font-bold tracking-[-0.02em] leading-tight text-foreground">Вход</h2>
+          <p className="text-[14px] text-bronze mt-2">Введите рабочий email и пароль.</p>
+
+          <form onSubmit={handleSubmit} className="mt-9 flex flex-col gap-5">
+            <div className="flex flex-col gap-2">
+              <label htmlFor="login-email" className="label-caps text-[11px] text-bronze">
                 Email
               </label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 bg-gray-50/50 transition-all focus:bg-white"
-                  placeholder="name@blacktyres.ru"
-                  required
-                />
-              </div>
+              <input
+                id="login-email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="input-heritage h-12"
+                placeholder="name@blacktyres.ru"
+              />
             </div>
 
-            <div>
-              <label htmlFor="password" className="block text-sm font-semibold text-gray-700 mb-2">
+            <div className="flex flex-col gap-2">
+              <label htmlFor="login-password" className="label-caps text-[11px] text-bronze">
                 Пароль
               </label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 bg-gray-50/50 transition-all focus:bg-white"
-                  placeholder="••••••••"
-                  required
-                />
-              </div>
+              <input
+                id="login-password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="input-heritage h-12"
+                placeholder="••••••••"
+              />
             </div>
 
-            <button
-              type="submit"
-              className="w-full bg-blue-600 text-white py-3.5 px-4 rounded-xl font-bold hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-200 transition-all flex items-center justify-center gap-2 group"
-            >
+            <button type="submit" className="btn-primary w-full h-12 mt-2">
               Войти в систему
-              <LogIn className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
             </button>
           </form>
 
-          {/* Footer info */}
-          <div className="mt-8 pt-8 border-t border-gray-100 text-center">
-             <p className="text-xs text-gray-400 uppercase tracking-widest font-bold">
-               Только для внутреннего доступа
-             </p>
+          <div className="mt-9 pt-6 border-t border-border flex items-center gap-2.5 text-[12.5px] text-bronze">
+            <ShieldCheck className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            Доступ выдаёт администратор базы знаний
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

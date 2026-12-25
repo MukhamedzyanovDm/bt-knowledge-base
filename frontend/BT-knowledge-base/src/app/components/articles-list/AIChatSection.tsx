@@ -1,5 +1,4 @@
-import { Link } from 'react-router';
-import { Bot, Loader2, Sparkles } from 'lucide-react';
+import { Bot, Loader2 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { AIAnswer } from '../../types';
 
@@ -12,29 +11,24 @@ export function AIChatSection({ isLoading, answer }: AIChatSectionProps) {
   if (!isLoading && !answer) return null;
 
   return (
-    <div className="px-8 pt-6">
-      <div className="max-w-5xl bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 rounded-2xl p-6 shadow-sm">
-        <div className="flex items-center gap-2 mb-4 text-blue-700 font-semibold">
-          <div className="p-2 bg-blue-600 rounded-lg">
-            <Bot className="w-5 h-5 text-white" />
-          </div>
-          <span>AI Ассистент</span>
-          {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-          <Sparkles className="w-4 h-4 text-yellow-500 ml-auto" />
+    <div className="px-8 lg:px-12 pt-8">
+      <div className="max-w-5xl bg-card border border-border border-l-[3px] border-l-tertiary rounded-[4px] p-6">
+        <div className="flex items-center gap-2.5 mb-3">
+          <Bot className="w-[15px] h-[15px] text-tertiary-text" strokeWidth={1.75} aria-hidden="true" />
+          <span className="label-caps text-[11px] text-tertiary-text">Ответ ИИ</span>
+          {isLoading && (
+            <Loader2 className="w-4 h-4 animate-spin text-bronze" strokeWidth={1.75} aria-hidden="true" />
+          )}
         </div>
-        
+
         {isLoading ? (
-          <div className="space-y-3">
-            <div className="h-4 bg-blue-200/50 rounded animate-pulse w-3/4"></div>
-            <div className="h-4 bg-blue-200/50 rounded animate-pulse w-1/2"></div>
+          <div className="space-y-3" aria-hidden="true">
+            <div className="h-4 bg-muted rounded-sm animate-pulse w-3/4" />
+            <div className="h-4 bg-muted rounded-sm animate-pulse w-1/2" />
           </div>
         ) : answer && (
-          <div className="prose prose-blue max-w-none">
-            <div className="text-gray-800 leading-relaxed">
-              <ReactMarkdown>
-                {answer.answer || ''}
-              </ReactMarkdown>
-            </div>
+          <div className="prose prose-sm max-w-none text-foreground prose-p:my-2 prose-strong:font-semibold">
+            <ReactMarkdown>{answer.answer || ''}</ReactMarkdown>
           </div>
         )}
       </div>

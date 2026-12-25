@@ -2,6 +2,7 @@ import os
 import shutil
 import re
 from typing import List, Optional
+from datetime import datetime
 from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.responses import StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -253,11 +254,16 @@ async def list_articles():
             except Exception:
                 pass
 
+            try:
+                updated = datetime.fromtimestamp(os.path.getmtime(file_path)).strftime("%d.%m.%Y")
+            except Exception:
+                updated = ""
+
             articles.append({
                 "id": f,
                 "title": title,
                 "category": category,
-                "lastUpdated": "2026-02-27",
+                "lastUpdated": updated,
                 "views": 0,
                 "status": "published"
             })
@@ -277,7 +283,8 @@ async def get_article(filename: str):
     try:
         with open(file_path, "r", encoding="utf-8") as f:
             content = f.read()
-        return {"filename": filename, "content": content}
+        updated = datetime.fromtimestamp(os.path.getmtime(file_path)).strftime("%d.%m.%Y")
+        return {"filename": filename, "content": content, "lastUpdated": updated}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -300,9 +307,9 @@ async def get_article_summary(filename: str, request: SummaryRequest):
 Твоя задача — дать прямой и краткий ответ (2-4 предложения) именно на этот вопрос, основываясь ТОЛЬКО на тексте статьи.
 
 ПРАВИЛА:
-1. Начни ответ с фразы: "✨ AI Ответ на ваш вопрос:"
-2. Если в статье нет ответа на этот конкретный вопрос, кратко напиши: "В этой статье нет прямой информации по вашему вопросу, но вот основные моменты:" и перечисли 3 ключевых факта.
-3. Очищай текст от ссылок и Markdown-якорей. Расшифровывай ШЦ/ППВ.
+1. Если в статье нет ответа на этот конкретный вопрос, кратко напиши: "В этой статье нет прямой информации по вашему вопросу, но вот основные моменты:" и перечисли 3 ключевых факта.
+2. Очищай текст от ссылок и Markdown-якорей. Расшифровывай ШЦ/ППВ.
+3. Не используй эмодзи.
 
 КОНТЕКСТ СТАТЬИ:
 {context}
@@ -321,12 +328,12 @@ async def get_article_summary(filename: str, request: SummaryRequest):
 2. Пиши ЖИВЫМ человеческим языком. Избегай канцеляризмов (никаких "процедур реализации" и т.д.).
 3. СТРОГО ЗАПРЕЩЕНО: писать "в тексте не указано", "предполагается", "информации нет". Если факта нет — не упоминай его.
 4. Используй структуру (4-5 пунктов макс):
-   - 💡 **С чего начать:** (первый ключевой шаг)
-   - ⚠️ **Критически важно:** (главный "подводный камень")
-   - 🤝 **Взаимодействие:** (если нужно участие IT, дизайнеров или других отделов)
-   - 🚀 **Финал:** (что проверить в самом конце)
+   - **С чего начать:** (первый ключевой шаг)
+   - **Критически важно:** (главный "подводный камень")
+   - **Взаимодействие:** (если нужно участие IT, дизайнеров или других отделов)
+   - **Финал:** (что проверить в самом конце)
 5. Расшифровывай ШЦ/ППВ. Очищай текст от ссылок и якорей.
-6. Начни ответ с: "✨ AI Самое главное в этой инструкции:"
+6. Не используй эмодзи и не начинай ответ с приветствия или заголовка.
 
 КОНТЕКСТ СТАТЬИ:
 {context}

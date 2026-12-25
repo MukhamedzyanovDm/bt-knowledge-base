@@ -22,12 +22,20 @@ export async function fetchArticle(id: string): Promise<Article> {
   const firstLine = lines[0] ? lines[0].replace(/^#+\s*/, '') : '';
   const cleanTitle = firstLine.replace(/\\/g, '').trim() || data.filename.replace('.md', '').replace('_', ' ');
   
+  const prefix = data.filename.slice(0, 4);
+  const categoryMap: Record<string, string> = {
+    'INF_': 'Инструкции',
+    'REG_': 'Регламенты',
+    'DOC_': 'Документы',
+    'PRK_': 'Приказы',
+  };
+
   return {
     id: data.filename,
     title: cleanTitle,
-    category: 'Инструкции',
+    category: categoryMap[prefix] || 'Инструкции',
     content: data.content,
-    lastUpdated: '2026-02-20',
+    lastUpdated: data.lastUpdated || '',
     updatedBy: 'System Admin',
     views: 0,
     status: 'published'

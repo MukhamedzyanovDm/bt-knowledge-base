@@ -10,11 +10,11 @@ interface PageHeaderProps {
   onClearSearch?: () => void;
   action?: {
     label: string;
-    icon: LucideIcon;
+    icon?: LucideIcon;
     onClick?: () => void;
     href?: string;
     disabled?: boolean;
-    component?: any; // For Link from react-router
+    component?: any;
   };
 }
 
@@ -23,55 +23,66 @@ export function PageHeader({
   subtitle,
   searchQuery,
   setSearchQuery,
-  searchPlaceholder = "Поиск...",
+  searchPlaceholder = 'Поиск...',
   onSearchKeyDown,
   onClearSearch,
-  action
+  action,
 }: PageHeaderProps) {
   const ActionIcon = action?.icon;
   const ActionComponent = action?.component || 'button';
 
   return (
-    <div className="bg-white border-b border-gray-200 px-8 py-6 flex-shrink-0">
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
-          <p className="text-sm text-gray-600 mt-1">{subtitle}</p>
-        </div>
-        {action && (
-          <ActionComponent
-            to={action.href}
-            onClick={action.onClick}
-            disabled={action.disabled}
-            className={`flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-all shadow-sm ${
-              action.disabled ? 'opacity-50 cursor-not-allowed' : ''
-            }`}
-          >
-            {ActionIcon && <ActionIcon className="w-4 h-4" />}
-            {action.label}
-          </ActionComponent>
-        )}
-      </div>
+    <header className="bg-background border-b border-border px-8 lg:px-12 pt-10 pb-8">
+      <div className="max-w-5xl">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="min-w-0">
+            {subtitle && (
+              <div className="label-caps text-[11px] text-bronze mb-3">{subtitle}</div>
+            )}
+            <h1 className="text-[28px] sm:text-[32px] font-bold tracking-[-0.02em] leading-[1.05] text-foreground">
+              {title}
+            </h1>
+          </div>
 
-      <div className="relative group">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
-        <input
-          type="text"
-          placeholder={searchPlaceholder}
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          onKeyDown={onSearchKeyDown}
-          className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-gray-50/50 focus:bg-white text-base"
-        />
-        {searchQuery && (
-          <button 
-            onClick={onClearSearch}
-            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-gray-100 rounded-full"
-          >
-            <X className="w-4 h-4 text-gray-400" />
-          </button>
-        )}
+          {action && (
+            <ActionComponent
+              to={action.href}
+              onClick={action.onClick}
+              disabled={action.disabled}
+              className={`btn-primary ${action.disabled ? 'pointer-events-none opacity-50' : ''}`}
+            >
+              {ActionIcon && <ActionIcon className="w-4 h-4" strokeWidth={2} aria-hidden="true" />}
+              {action.label}
+            </ActionComponent>
+          )}
+        </div>
+
+        <div className="relative mt-7">
+          <Search
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-bronze"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          <input
+            type="text"
+            placeholder={searchPlaceholder}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={onSearchKeyDown}
+            className="input-heritage h-12" style={{ paddingLeft: 44, paddingRight: 44 }}
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={onClearSearch}
+              aria-label="Очистить поиск"
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-sm text-bronze hover:text-foreground transition-colors"
+            >
+              <X className="w-4 h-4" strokeWidth={1.75} />
+            </button>
+          )}
+        </div>
       </div>
-    </div>
+    </header>
   );
 }

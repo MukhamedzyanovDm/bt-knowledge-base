@@ -1,5 +1,5 @@
-import { useState, useCallback } from 'react';
-import { Upload, FileText, X, Loader2, CheckCircle2, AlertCircle, ChevronDown } from 'lucide-react';
+import { useState } from 'react';
+import { Upload, Loader2, CheckCircle2, AlertCircle, ChevronDown } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -62,8 +62,8 @@ export function UploadDialog({ isOpen, onClose, onUploadSuccess }: UploadDialogP
       const data = await response.json();
       setUploadedFile(data.filename);
       setStatus('success');
-      
-      // Даем пользователю увидеть успех перед закрытием
+
+      // Даём пользователю увидеть результат перед закрытием
       setTimeout(() => {
         onUploadSuccess();
         handleClose();
@@ -77,7 +77,7 @@ export function UploadDialog({ isOpen, onClose, onUploadSuccess }: UploadDialogP
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
-    
+
     const file = e.dataTransfer.files[0];
     if (file) {
       uploadFile(file);
@@ -101,25 +101,29 @@ export function UploadDialog({ isOpen, onClose, onUploadSuccess }: UploadDialogP
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
-          <DialogTitle>Загрузить инструкцию</DialogTitle>
-          <DialogDescription>
-            Выберите категорию и перетащите файл .docx для автоматической конвертации.
+          <div className="label-caps text-[11px] text-bronze">Новая статья</div>
+          <DialogTitle className="text-[24px] font-bold tracking-[-0.02em] text-foreground">
+            Загрузить инструкцию
+          </DialogTitle>
+          <DialogDescription className="text-[14px] text-bronze leading-relaxed">
+            Файл .docx конвертируется в Markdown, картинки извлекаются, статья сразу попадает в каталог и в поиск ИИ.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-4 mt-4">
-          {/* Category Selection */}
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider ml-1">
+        <div className="flex flex-col gap-5 mt-2">
+          {/* Category */}
+          <div className="flex flex-col gap-2">
+            <label htmlFor="upload-category" className="label-caps text-[11px] text-bronze">
               Категория документа
             </label>
             <div className="relative">
               <select
+                id="upload-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full appearance-none bg-gray-50 border border-gray-200 rounded-lg pl-3 pr-9 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                className="input-heritage appearance-none pr-10 cursor-pointer"
                 disabled={status === 'uploading'}
               >
                 <option value="INF">Инструкция (INF)</option>
@@ -127,39 +131,43 @@ export function UploadDialog({ isOpen, onClose, onUploadSuccess }: UploadDialogP
                 <option value="DOC">Документ (DOC)</option>
                 <option value="PRK">Приказ (PRK)</option>
               </select>
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <ChevronDown
+                className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-bronze"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
             </div>
           </div>
 
+          {/* Dropzone */}
           <div className="flex flex-col items-center justify-center">
             {status === 'idle' || status === 'uploading' ? (
               <div
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
-                className={`w-full h-48 border-2 border-dashed rounded-xl flex flex-col items-center justify-center transition-all relative ${
-                  isDragging 
-                    ? 'border-blue-500 bg-blue-50/50' 
-                    : 'border-gray-200 bg-gray-50'
-                } ${status === 'uploading' ? 'opacity-50 pointer-events-none' : ''}`}
+                className={`relative w-full h-[200px] border border-dashed rounded-[4px] flex flex-col items-center justify-center text-center px-6 transition-colors ${
+                  isDragging ? 'border-tertiary bg-[#FFF7EB]' : 'border-[#D6D2CC] bg-card'
+                } ${status === 'uploading' ? 'opacity-60 pointer-events-none' : ''}`}
               >
                 {status === 'uploading' ? (
                   <>
-                    <Loader2 className="w-10 h-10 text-blue-500 animate-spin mb-3" />
-                    <p className="text-sm font-medium text-gray-700">Обработка документа...</p>
-                    <p className="text-xs text-gray-500 mt-1">Конвертируем в Markdown и индексируем</p>
+                    <Loader2 className="w-8 h-8 text-foreground animate-spin mb-4" strokeWidth={1.5} aria-hidden="true" />
+                    <p className="text-[15px] font-medium text-foreground">Обработка документа</p>
+                    <p className="text-[13px] text-bronze mt-1">Конвертируем в Markdown и индексируем</p>
                   </>
                 ) : (
                   <>
-                    <div className="p-3 bg-white rounded-full shadow-sm mb-3 text-blue-600">
-                      <Upload className="w-6 h-6" />
+                    <div className="w-10 h-10 border border-border rounded-[4px] flex items-center justify-center mb-4 text-foreground">
+                      <Upload className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                     </div>
-                    <p className="text-sm font-medium text-gray-900 text-center px-4">
-                      Нажмите для выбора или перетащите файл
+                    <p className="text-[15px] font-medium text-foreground">
+                      Перетащите файл сюда
                     </p>
-                    <p className="text-xs text-gray-500 mt-1">Только .docx (MS Word)</p>
+                    <p className="text-[13px] text-bronze mt-1">или нажмите, чтобы выбрать .docx</p>
                     <input
                       type="file"
+                      aria-label="Выбрать файл .docx"
                       className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                       accept=".docx"
                       onChange={handleFileSelect}
@@ -168,21 +176,21 @@ export function UploadDialog({ isOpen, onClose, onUploadSuccess }: UploadDialogP
                 )}
               </div>
             ) : status === 'success' ? (
-              <div className="w-full h-48 bg-green-50 border-2 border-green-100 rounded-xl flex flex-col items-center justify-center text-center p-6">
-                <CheckCircle2 className="w-12 h-12 text-green-500 mb-3" />
-                <p className="text-sm font-bold text-green-800">Файл успешно загружен!</p>
-                <p className="text-xs text-green-600 mt-1 truncate max-w-full">
-                  {uploadedFile} добавлен в базу знаний.
-                </p>
+              <div className="w-full h-[200px] bg-card border border-border rounded-[4px] flex flex-col items-center justify-center text-center px-6">
+                <CheckCircle2 className="w-8 h-8 text-tertiary-text mb-4" strokeWidth={1.5} aria-hidden="true" />
+                <div className="label-caps text-[11px] text-tertiary-text">Готово</div>
+                <p className="text-[15px] font-medium text-foreground mt-2">Файл загружен и проиндексирован</p>
+                <p className="text-[13px] text-bronze mt-1 break-all">{uploadedFile}</p>
               </div>
             ) : (
-              <div className="w-full h-48 bg-red-50 border-2 border-red-100 rounded-xl flex flex-col items-center justify-center text-center p-6">
-                <AlertCircle className="w-12 h-12 text-red-500 mb-3" />
-                <p className="text-sm font-bold text-red-800">Ошибка загрузки</p>
-                <p className="text-xs text-red-600 mt-1 mb-4">{errorMessage}</p>
-                <button 
+              <div className="w-full h-[200px] bg-card border border-border rounded-[4px] flex flex-col items-center justify-center text-center px-6">
+                <AlertCircle className="w-8 h-8 text-destructive mb-3" strokeWidth={1.5} aria-hidden="true" />
+                <div className="label-caps text-[11px] text-destructive">Ошибка загрузки</div>
+                <p className="text-[14px] text-foreground mt-2 max-w-[360px] break-words">{errorMessage}</p>
+                <button
+                  type="button"
                   onClick={() => setStatus('idle')}
-                  className="text-sm font-semibold text-red-700 hover:underline"
+                  className="btn-secondary mt-4"
                 >
                   Попробовать снова
                 </button>
