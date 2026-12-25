@@ -50,6 +50,7 @@ export interface DashboardStats {
   };
   recent: { id: string; title: string; category: string; updated: string }[];
   llm: {
+    provider: string;
     online: boolean;
     model: string;
     modelAvailable: boolean;

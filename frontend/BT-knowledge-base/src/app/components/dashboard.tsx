@@ -109,6 +109,7 @@ export function Dashboard() {
   }, [loadStats]);
 
   const maxChunks = stats ? Math.max(1, ...stats.index.topDocuments.map((d) => d.chunks)) : 1;
+  const llmProviderLabel = stats?.llm.provider === 'deepseek' ? 'DeepSeek API' : 'Ollama';
 
   return (
     <div className="h-full flex flex-col bg-background">
@@ -201,8 +202,10 @@ export function Dashboard() {
                       stats.llm.online
                         ? stats.llm.modelAvailable
                           ? `Модель ${stats.llm.model} готова к работе`
-                          : `Ollama работает, но модели ${stats.llm.model} нет`
-                        : 'Ollama не отвечает на localhost:11434'
+                          : `API отвечает, но модели ${stats.llm.model} нет`
+                        : stats.llm.provider === 'deepseek'
+                          ? 'DeepSeek API не отвечает или ключ не задан'
+                          : 'Ollama не отвечает на localhost:11434'
                     }
                     icon={Cpu}
                   />
@@ -253,7 +256,7 @@ export function Dashboard() {
 
                     <div className="flex flex-col">
                       <StatusRow
-                        label="Ollama"
+                        label={llmProviderLabel}
                         value={stats.llm.online ? 'На связи' : 'Не отвечает'}
                         tone={stats.llm.online ? 'good' : 'bad'}
                         hint={stats.llm.model}

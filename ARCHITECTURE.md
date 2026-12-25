@@ -226,9 +226,24 @@ python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-export DEEPSEEK_API_KEY="ваш_ключ"  # ключ LLM-провайдера
+# переменные LLM (можно положить в backend/.env — файл подхватывается автоматически)
+export DEEPSEEK_API_KEY="ваш_ключ"
+export LLM_PROVIDER="deepseek"     # deepseek | ollama; по умолчанию deepseek, если ключ задан, иначе ollama
+export LLM_MODEL="deepseek-flash"  # для ollama по умолчанию llama3.1:8b
+
 python3 main.py                    # поднимает Uvicorn на http://localhost:8000
 ```
+
+Файл `backend/.env` (пример):
+
+```
+DEEPSEEK_API_KEY=ваш_ключ
+LLM_PROVIDER=deepseek
+LLM_MODEL=deepseek-flash
+# DEEPSEEK_BASE_URL=https://api.deepseek.com
+```
+
+Если `DEEPSEEK_API_KEY` не задан, бэкенд сам переключается на локальный Ollama (`OLLAMA_BASE_URL=http://localhost:11434`).
 
 Проверка:
 
@@ -284,7 +299,11 @@ npm run build        # результат в dist/
 
 | Переменная | Где | Назначение |
 | --- | --- | --- |
-| `DEEPSEEK_API_KEY` | backend | ключ доступа к DeepSeek Flash API |
+| `LLM_PROVIDER` | backend | `deepseek` или `ollama`; если не задана: `deepseek` при наличии ключа, иначе `ollama` |
+| `DEEPSEEK_API_KEY` | backend (`.env`) | ключ доступа к DeepSeek Flash API |
+| `LLM_MODEL` | backend | модель LLM, по умолчанию `deepseek-flash` (для ollama — `llama3.1:8b`) |
+| `DEEPSEEK_BASE_URL` | backend | адрес API, по умолчанию `https://api.deepseek.com` |
+| `OLLAMA_BASE_URL` | backend | адрес локального Ollama, по умолчанию `http://localhost:11434` |
 | `VITE_API_URL` | frontend (`.env`) | адрес backend, по умолчанию `http://localhost:8000` |
 
 ## 11. Ограничения и заметки

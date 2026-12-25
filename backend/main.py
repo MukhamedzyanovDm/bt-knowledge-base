@@ -15,15 +15,51 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.documents import Document
 from langchain_text_splitters import MarkdownHeaderTextSplitter, RecursiveCharacterTextSplitter
 import mammoth
+from dotenv import load_dotenv
 
 # Configuration
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PARENT_DIR = os.path.dirname(BASE_DIR)
 
+# Локальные переменные окружения из backend/.env (ключи API и т.п.)
+load_dotenv(os.path.join(BASE_DIR, ".env"))
+
 DB_DIR = os.path.join(PARENT_DIR, "vector_db", "chroma")
 COLLECTION_NAME = "kb_blacktyres"
 EMBEDDING_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-LLM_MODEL = "llama3.1:8b"
+
+# ── LLM-провайдер ─────────────────────────────────────────────
+# LLM_PROVIDER: "deepseek" (DeepSeek Flash через API) или "ollama" (локальная модель).
+# Если переменная не задана: deepseek при наличии DEEPSEEK_API_KEY, иначе ollama.
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "").strip()
+DEEPSEEK_BASE_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com").rstrip("/")
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
+
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "").strip().lower()
+if not LLM_PROVIDER:
+    LLM_PROVIDER = "deepseek" if DEEPSEEK_API_KEY else "ollama"
+if LLM_PROVIDER not in ("deepseek", "ollama"):
+    LLM_PROVIDER = "ollama"
+
+LLM_MODEL = os.getenv("LLM_MODEL", "").strip() or ("deepseek-flash" if LLM_PROVIDER == "deepseek" else "llama3.1:8b")
+
+
+def create_llm(temperature: float = 0):
+    """Возвращает клиент LLM выбранного провайдера (DeepSeek API или Ollama)."""
+    if LLM_PROVIDER == "deepseek":
+        from langchain_openai import ChatOpenAI
+        if not DEEPSEEK_API_KEY:
+            raise RuntimeError(
+                "LLM_PROVIDER=deepseek, но DEEPSEEK_API_KEY не задан. "
+                "Добавьте ключ в backend/.env или переменные окружения."
+            )
+        return ChatOpenAI(
+            model=LLM_MODEL,
+            api_key=DEEPSEEK_API_KEY,
+            base_url=DEEPSEEK_BASE_URL,
+            temperature=temperature,
+        )
+    return ChatOllama(model=LLM_MODEL, base_url=OLLAMA_BASE_URL, temperature=temperature)
 PROCESSED_DOCS_DIR = os.path.join(PARENT_DIR, "docs", "processed")
 RAW_DOCS_DIR = os.path.join(PARENT_DIR, "docs", "raw")
 IMAGES_DIR = os.path.join(PARENT_DIR, "assets", "images")
@@ -42,7 +78,7 @@ app.add_middleware(
 app.mount("/assets", StaticFiles(directory=os.path.join(PARENT_DIR, "assets")), name="assets")
 
 embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
-llm = ChatOllama(model=LLM_MODEL, temperature=0)
+llm = create_llm(0)
 
 vectorstore = Chroma(
     persist_directory=DB_DIR,
@@ -221,7 +257,7 @@ async def delete_article(filename: str):
 
 @app.get("/health")
 async def health_check():
-    return {"status": "healthy", "version": "4.1.0", "vector_store": COLLECTION_NAME, "llm": LLM_MODEL}
+    return {"status": "healthy", "version": "4.2.0", "vector_store": COLLECTION_NAME, "llm": LLM_MODEL, "provider": LLM_PROVIDER}
 
 @app.get("/list-articles")
 async def list_articles():
@@ -347,18 +383,37 @@ async def get_stats():
 
         by_category = Counter(d["category"] for d in documents)
 
-        # 3. Статус Ollama
+        # 3. Статус LLM-провайдера
         llm_online = False
         llm_model_available = False
-        try:
-            with _urlreq.urlopen("http://localhost:11434/api/tags", timeout=1.5) as resp:
-                payload = _json.loads(resp.read().decode("utf-8"))
-                model_names = [m.get("name", "") for m in payload.get("models", [])]
-                llm_online = True
-                llm_model_available = any(n == LLM_MODEL or n.startswith(LLM_MODEL) for n in model_names)
-        except Exception:
-            llm_online = False
-            llm_model_available = False
+        if LLM_PROVIDER == "deepseek":
+            if DEEPSEEK_API_KEY:
+                try:
+                    req = _urlreq.Request(
+                        f"{DEEPSEEK_BASE_URL}/models",
+                        headers={"Authorization": f"Bearer {DEEPSEEK_API_KEY}"},
+                    )
+                    with _urlreq.urlopen(req, timeout=3) as resp:
+                        payload = _json.loads(resp.read().decode("utf-8"))
+                        model_names = [m.get("id", "") for m in payload.get("data", [])]
+                        llm_online = True
+                        llm_model_available = (not model_names) or any(
+                            n == LLM_MODEL or n.startswith(LLM_MODEL) for n in model_names
+                        )
+                except Exception as e:
+                    print(f"DeepSeek API check failed: {e}")
+                    llm_online = False
+                    llm_model_available = False
+        else:
+            try:
+                with _urlreq.urlopen(f"{OLLAMA_BASE_URL}/api/tags", timeout=1.5) as resp:
+                    payload = _json.loads(resp.read().decode("utf-8"))
+                    model_names = [m.get("name", "") for m in payload.get("models", [])]
+                    llm_online = True
+                    llm_model_available = any(n == LLM_MODEL or n.startswith(LLM_MODEL) for n in model_names)
+            except Exception:
+                llm_online = False
+                llm_model_available = False
 
         return {
             "articles": {
@@ -381,6 +436,7 @@ async def get_stats():
                 for d in recent
             ],
             "llm": {
+                "provider": LLM_PROVIDER,
                 "online": llm_online,
                 "model": LLM_MODEL,
                 "modelAvailable": llm_model_available,
@@ -484,7 +540,7 @@ async def get_article_summary(filename: str, request: SummaryRequest):
 {context}
 """
 
-        summary_llm = ChatOllama(model=LLM_MODEL, temperature=0.1)
+        summary_llm = create_llm(0.1)
         
         if request.query and len(request.query.strip()) > 0:
             prompt = ChatPromptTemplate.from_template(query_prompt_text)
