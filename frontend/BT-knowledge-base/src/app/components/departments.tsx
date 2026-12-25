@@ -7,7 +7,7 @@ export function Departments() {
       <header className="px-8 lg:px-12 pt-10 pb-8 border-b border-border flex-shrink-0">
         <div className="max-w-5xl">
           <h1 className="text-[28px] sm:text-[32px] font-bold tracking-[-0.02em] leading-[1.05] text-foreground">
-            Отделы компании
+            Структура компании
           </h1>
           <p className="text-[14.5px] text-bronze mt-2.5 leading-snug">
             Выберите отдел, чтобы открыть его инструкции, регламенты и другие документы.
