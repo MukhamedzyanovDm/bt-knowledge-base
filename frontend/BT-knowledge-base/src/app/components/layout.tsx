@@ -23,7 +23,7 @@ export function Layout() {
   return (
     <div className="flex h-screen bg-background text-foreground">
       {/* Rail */}
-      <aside className="w-[236px] shrink-0 border-r border-border flex flex-col px-8 py-9">
+      <aside className="w-[252px] shrink-0 border-r border-border flex flex-col px-8 py-9">
         <Link to="/" className="block group">
           <div className="font-display font-bold text-[17px] leading-none tracking-[-0.01em] text-foreground">
             BlackTyres
@@ -39,8 +39,8 @@ export function Layout() {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`relative flex items-start gap-3 py-3 font-display text-[12.5px] font-semibold uppercase tracking-[0.08em] leading-[1.25] transition-colors ${
-                  active ? 'text-foreground' : 'text-bronze hover:text-foreground'
+                className={`relative flex items-start gap-3 py-2.5 font-display text-[14px] font-medium tracking-[0.01em] leading-snug transition-colors ${
+                  active ? 'text-foreground' : 'text-bronze hover:text-tertiary-text'
                 }`}
               >
                 {active && (
@@ -58,7 +58,7 @@ export function Layout() {
           <div className="text-[12px] text-bronze mt-1">admin@blacktyres.ru</div>
           <Link
             to="/login"
-            className="mt-5 inline-flex items-center gap-2 font-display text-[11.5px] font-semibold uppercase tracking-[0.08em] text-bronze hover:text-foreground transition-colors"
+            className="mt-5 inline-flex items-center gap-2 font-display text-[13px] font-medium tracking-[0.01em] text-bronze hover:text-tertiary-text transition-colors"
           >
             <LogOut className="w-[14px] h-[14px]" strokeWidth={1.75} aria-hidden="true" />
             Выход
