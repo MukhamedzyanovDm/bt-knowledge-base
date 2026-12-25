@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router';
-import { Buildings, FileText, Users, SignOut, List, X } from '@phosphor-icons/react';
+import { Buildings, FileText, ChartBar, Users, SignOut, List, X } from '@phosphor-icons/react';
 
 export function Layout() {
   const location = useLocation();
@@ -29,6 +29,7 @@ export function Layout() {
   const navItems = [
     { path: '/', label: 'Структура компании', icon: Buildings },
     { path: '/docs', label: 'Документы', icon: FileText },
+    { path: '/dashboard', label: 'Дашборд', icon: ChartBar },
     { path: '/users', label: 'Пользователи', icon: Users },
   ];
 

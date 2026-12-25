@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import { Login } from '@/app/components/login';
 import { Departments } from '@/app/components/departments';
+import { Dashboard } from '@/app/components/dashboard';
 import { ArticlesList } from '@/app/components/articles-list';
 import { ArticleView } from '@/app/components/article-view';
 import { ArticleEditor } from '@/app/components/article-editor';
@@ -23,6 +24,10 @@ export const router = createBrowserRouter([
       {
         path: 'docs',
         Component: ArticlesList,
+      },
+      {
+        path: 'dashboard',
+        Component: Dashboard,
       },
       {
         path: 'articles/:id',

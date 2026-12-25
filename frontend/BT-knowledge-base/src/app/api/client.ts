@@ -1,4 +1,4 @@
-import { Article, ArticleListItem, AIAnswer } from '../types';
+import { Article, ArticleListItem, AIAnswer, DashboardStats } from '../types';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
@@ -107,5 +107,13 @@ export async function updateArticle(id: string, content: string): Promise<{ stat
     throw new Error(detail);
   }
 
+  return response.json();
+}
+
+export async function fetchStats(): Promise<DashboardStats> {
+  const response = await fetch(`${API_BASE_URL}/stats`);
+  if (!response.ok) {
+    throw new Error('Failed to fetch stats');
+  }
   return response.json();
 }

@@ -34,3 +34,24 @@ export interface SearchResult {
   };
   score: float;
 }
+
+export interface DashboardStats {
+  articles: {
+    total: number;
+    byCategory: Record<string, number>;
+  };
+  index: {
+    totalChunks: number;
+    indexedFiles: number;
+    unindexedFiles: number;
+    staleChunks: number;
+    staleFiles: number;
+    topDocuments: { id: string; title: string; category: string; chunks: number }[];
+  };
+  recent: { id: string; title: string; category: string; updated: string }[];
+  llm: {
+    online: boolean;
+    model: string;
+    modelAvailable: boolean;
+  };
+}

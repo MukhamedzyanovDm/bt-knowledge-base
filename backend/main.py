@@ -274,6 +274,122 @@ async def list_articles():
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+@app.get("/stats")
+async def get_stats():
+    """Сводка для дашборда: документы, индекс, последние изменения, статус Ollama."""
+    import json as _json
+    import urllib.request as _urlreq
+    from collections import Counter
+
+    try:
+        prefix_categories = {
+            "INF_": "Инструкции",
+            "REG_": "Регламенты",
+            "DOC_": "Документы",
+            "PRK_": "Приказы",
+        }
+
+        # 1. Файлы в каталоге
+        files = [f for f in os.listdir(PROCESSED_DOCS_DIR) if f.endswith(".md")] if os.path.exists(PROCESSED_DOCS_DIR) else []
+        documents = []
+        for fname in files:
+            fpath = os.path.join(PROCESSED_DOCS_DIR, fname)
+            category = prefix_categories.get(fname[:4], "Инструкции")
+            title = fname.replace(".md", "").replace("_", " ").title()
+            try:
+                with open(fpath, "r", encoding="utf-8") as fh:
+                    first_line = fh.readline().strip()
+                    if first_line:
+                        title = first_line.lstrip("# ").replace("\\.", ".")
+            except Exception:
+                pass
+            try:
+                mtime = os.path.getmtime(fpath)
+                updated = datetime.fromtimestamp(mtime).strftime("%d.%m.%Y")
+            except Exception:
+                mtime = 0
+                updated = ""
+            documents.append({
+                "id": fname,
+                "title": title,
+                "category": category,
+                "updated": updated,
+                "_mtime": mtime,
+            })
+
+        # 2. Векторный индекс
+        data = vectorstore.get(include=["metadatas"])
+        metadatas = data.get("metadatas") or []
+        chunk_counts = Counter()
+        for meta in metadatas:
+            if meta and meta.get("filename"):
+                chunk_counts[meta["filename"]] += 1
+        total_chunks = sum(chunk_counts.values())
+
+        current_file_set = set(files)
+        indexed_current = {f for f in current_file_set if chunk_counts.get(f, 0) > 0}
+        stale_files = {f: c for f, c in chunk_counts.items() if f not in current_file_set}
+        stale_chunks = sum(stale_files.values())
+
+        for doc in documents:
+            doc["chunks"] = int(chunk_counts.get(doc["id"], 0))
+
+        top_documents = sorted(
+            [d for d in documents if d["chunks"] > 0],
+            key=lambda d: d["chunks"],
+            reverse=True,
+        )[:8]
+
+        documents.sort(key=lambda d: d["_mtime"], reverse=True)
+        recent = documents[:5]
+        for doc in documents:
+            doc.pop("_mtime", None)
+
+        by_category = Counter(d["category"] for d in documents)
+
+        # 3. Статус Ollama
+        llm_online = False
+        llm_model_available = False
+        try:
+            with _urlreq.urlopen("http://localhost:11434/api/tags", timeout=1.5) as resp:
+                payload = _json.loads(resp.read().decode("utf-8"))
+                model_names = [m.get("name", "") for m in payload.get("models", [])]
+                llm_online = True
+                llm_model_available = any(n == LLM_MODEL or n.startswith(LLM_MODEL) for n in model_names)
+        except Exception:
+            llm_online = False
+            llm_model_available = False
+
+        return {
+            "articles": {
+                "total": len(documents),
+                "byCategory": dict(by_category),
+            },
+            "index": {
+                "totalChunks": total_chunks,
+                "indexedFiles": len(indexed_current),
+                "unindexedFiles": len(current_file_set - indexed_current),
+                "staleChunks": stale_chunks,
+                "staleFiles": len(stale_files),
+                "topDocuments": [
+                    {"id": d["id"], "title": d["title"], "category": d["category"], "chunks": d["chunks"]}
+                    for d in top_documents
+                ],
+            },
+            "recent": [
+                {"id": d["id"], "title": d["title"], "category": d["category"], "updated": d["updated"]}
+                for d in recent
+            ],
+            "llm": {
+                "online": llm_online,
+                "model": LLM_MODEL,
+                "modelAvailable": llm_model_available,
+            },
+        }
+    except Exception as e:
+        print(f"Error building stats: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 @app.get("/articles/{filename}")
 async def get_article(filename: str):
     if ".." in filename or filename.startswith("/"):
