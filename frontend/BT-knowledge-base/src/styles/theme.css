@@ -262,3 +262,11 @@
 .tiptap-editor .ProseMirror a {
   cursor: text;
 }
+
+/* Компактный селект (например, выбор роли в таблице пользователей): без вертикальных отступов */
+.select-compact {
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 12px;
+  padding-right: 30px;
+}
