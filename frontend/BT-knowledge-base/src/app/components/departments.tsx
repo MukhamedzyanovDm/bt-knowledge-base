@@ -18,13 +18,20 @@ export function Departments() {
       <div className="flex-1 overflow-y-auto">
         <div className="px-8 lg:px-12 py-8 pb-16">
           <div className="max-w-5xl grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {DEPARTMENTS.map((department) => (
+            {DEPARTMENTS.map((department) => {
+              const Icon = department.icon;
+              return (
               <section
                 key={department.slug}
                 className="bg-card border border-border rounded-[8px] p-5 sm:p-6 flex flex-col transition-[border-color,box-shadow] duration-150 hover:border-tertiary hover:shadow-[0_0_0_3px_rgba(255,147,0,0.3)] focus-within:border-tertiary focus-within:shadow-[0_0_0_3px_rgba(255,147,0,0.3)]"
               >
-                <h2 className="min-h-[2.4em] text-[18px] font-semibold leading-[1.2] tracking-[-0.01em] text-foreground text-balance">
-                  {department.name}
+                <h2 className="min-h-[2.4em] flex items-start gap-2.5 text-[18px] font-semibold leading-[1.2] tracking-[-0.01em] text-foreground">
+                  <Icon
+                    className="w-[18px] h-[18px] mt-[2px] shrink-0 text-bronze"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0 text-balance">{department.name}</span>
                 </h2>
 
                 <ul className="mt-5 pt-3 border-t border-border flex flex-col">
@@ -40,7 +47,8 @@ export function Departments() {
                   ))}
                 </ul>
               </section>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

@@ -1,3 +1,5 @@
+import { Monitor, PenLine, Calculator, UserRound, Truck, Package, ClipboardCheck, type LucideIcon } from 'lucide-react';
+
 export interface DocType {
   key: string;
   label: string;
@@ -7,6 +9,7 @@ export interface DocType {
 export interface Department {
   slug: string;
   name: string;
+  icon: LucideIcon;
   /**
    * Категории документов, которые относятся к отделу.
    * Пока документы есть только у Отдела контента, остальные отделы пустые.
@@ -22,13 +25,13 @@ export const DOC_TYPES: DocType[] = [
 ];
 
 export const DEPARTMENTS: Department[] = [
-  { slug: 'it', name: 'Информационные технологии', categories: [] },
-  { slug: 'content', name: 'Отдел контента', categories: ['Инструкции'] },
-  { slug: 'accounting', name: 'Бухгалтерия', categories: [] },
-  { slug: 'hr', name: 'Отдел кадров', categories: [] },
-  { slug: 'logistics', name: 'Отдел логистики', categories: [] },
-  { slug: 'warehouse', name: 'Склад', categories: [] },
-  { slug: 'audit', name: 'Контрольно-ревизионный отдел', categories: [] },
+  { slug: 'it', name: 'Информационные технологии', icon: Monitor, categories: [] },
+  { slug: 'content', name: 'Отдел контента', icon: PenLine, categories: ['Инструкции'] },
+  { slug: 'accounting', name: 'Бухгалтерия', icon: Calculator, categories: [] },
+  { slug: 'hr', name: 'Отдел кадров', icon: UserRound, categories: [] },
+  { slug: 'logistics', name: 'Отдел логистики', icon: Truck, categories: [] },
+  { slug: 'warehouse', name: 'Склад', icon: Package, categories: [] },
+  { slug: 'audit', name: 'Контрольно-ревизионный отдел', icon: ClipboardCheck, categories: [] },
 ];
 
 export function getDepartmentBySlug(slug?: string | null) {
