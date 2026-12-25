@@ -1,11 +1,11 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Navigate } from 'react-router';
-import { MOCK_USERS, ROLE_LABELS, type AppUser } from './data/users';
+import { MOCK_USERS, ROLE_LABELS, type AppUser, type UserRole } from './data/users';
 import { Layout } from './components/layout';
 
 type Permission = 'edit' | 'manageUsers';
 
-const STORAGE_KEY = 'bt-kb-user-id';
+const STORAGE_KEY = 'bt-kb-user';
 
 interface AuthContextValue {
   user: AppUser | null;
@@ -18,28 +18,47 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-function readStoredUserId(): string | null {
+function readStoredUser(): AppUser | null {
   try {
-    return window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.id && parsed.email && parsed.role) return parsed as AppUser;
+    return null;
   } catch {
     return null;
   }
 }
 
-function writeStoredUserId(id: string | null) {
+function writeStoredUser(user: AppUser | null) {
   try {
-    if (id) window.localStorage.setItem(STORAGE_KEY, id);
+    if (user) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
     else window.localStorage.removeItem(STORAGE_KEY);
   } catch {
     // localStorage может быть недоступен — сессия просто не сохранится
   }
 }
 
+/** Демо-сотрудник для любого email, которого нет в мок-базе */
+function buildGuest(email: string): AppUser {
+  const local = email.split('@')[0] || '';
+  const role: UserRole = local.includes('admin')
+    ? 'admin'
+    : local.includes('edit') || local.includes('content')
+      ? 'editor'
+      : 'reader';
+  return {
+    id: `guest:${email}`,
+    name: 'Сотрудник',
+    email,
+    department: 'BlackTyres',
+    role,
+    status: 'active',
+  };
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AppUser | null>(() => {
-    const id = readStoredUserId();
-    return id ? MOCK_USERS.find((u) => u.id === id) ?? null : null;
-  });
+  const [user, setUser] = useState<AppUser | null>(() => readStoredUser());
 
   const loginAs = (userId: string): { ok: boolean; error?: string } => {
     const found = MOCK_USERS.find((u) => u.id === userId);
@@ -51,25 +70,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { ok: false, error: 'Приглашение ещё не принято — войти пока нельзя' };
     }
     setUser(found);
-    writeStoredUserId(found.id);
+    writeStoredUser(found);
     return { ok: true };
   };
 
-  // Демо-авторизация: принимаем любой непустой пароль для сотрудника из демо-базы
+  // Демо-авторизация: любой email и любой непустой пароль.
+  // Если email есть в мок-базе — входим под этим сотрудником с его ролью,
+  // иначе создаём демо-сессию «Сотрудник» (роль подсказывается адресом: admin / edit / content).
   const login = (email: string, password: string): { ok: boolean; error?: string } => {
     if (!password.trim()) return { ok: false, error: 'Введите пароль' };
-    const found = MOCK_USERS.find(
-      (u) => u.email.toLowerCase() === email.trim().toLowerCase(),
-    );
-    if (!found) {
-      return { ok: false, error: 'Сотрудник с таким email не найден в демо-базе' };
-    }
-    return loginAs(found.id);
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) return { ok: false, error: 'Введите email' };
+
+    const found = MOCK_USERS.find((u) => u.email.toLowerCase() === normalizedEmail);
+    if (found) return loginAs(found.id);
+
+    const guest = buildGuest(normalizedEmail);
+    setUser(guest);
+    writeStoredUser(guest);
+    return { ok: true };
   };
 
   const logout = () => {
     setUser(null);
-    writeStoredUserId(null);
+    writeStoredUser(null);
   };
 
   const can = (permission: Permission): boolean => {
