@@ -5,7 +5,7 @@ export function Layout() {
   const location = useLocation();
 
   const navItems = [
-    { path: '/', label: 'Отделы', icon: Building2 },
+    { path: '/', label: 'Структура компании', icon: Building2 },
     { path: '/docs', label: 'Документы', icon: FileText },
     { path: '/users', label: 'Пользователи', icon: Users },
   ];
@@ -39,14 +39,14 @@ export function Layout() {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`relative flex items-center gap-3 py-3 font-display text-[12.5px] font-semibold uppercase tracking-[0.08em] transition-colors ${
+                className={`relative flex items-start gap-3 py-3 font-display text-[12.5px] font-semibold uppercase tracking-[0.08em] leading-[1.25] transition-colors ${
                   active ? 'text-foreground' : 'text-bronze hover:text-foreground'
                 }`}
               >
                 {active && (
                   <span className="absolute -left-8 top-1/2 -translate-y-1/2 w-[3px] h-4 bg-tertiary" aria-hidden="true" />
                 )}
-                <Icon className="w-[15px] h-[15px]" strokeWidth={1.75} aria-hidden="true" />
+                <Icon className="w-[15px] h-[15px] mt-px shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>{item.label}</span>
               </Link>
             );
