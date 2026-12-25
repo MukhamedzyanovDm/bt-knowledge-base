@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { Search, X, ArrowLeft, LucideIcon } from 'lucide-react';
+import { MagnifyingGlass, X, ArrowLeft } from '@phosphor-icons/react';
+import type { Icon } from '@phosphor-icons/react';
 
 interface PageHeaderProps {
   title: string;
@@ -12,7 +13,7 @@ interface PageHeaderProps {
   onClearSearch?: () => void;
   action?: {
     label: string;
-    icon?: LucideIcon;
+    icon?: Icon;
     onClick?: () => void;
     href?: string;
     disabled?: boolean;
@@ -42,7 +43,7 @@ export function PageHeader({
             to={backLink.to}
             className="inline-flex items-center gap-2 label-caps text-[11px] text-bronze hover:text-foreground transition-colors mb-6"
           >
-            <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             {backLink.label}
           </Link>
         )}
@@ -63,16 +64,15 @@ export function PageHeader({
               disabled={action.disabled}
               className={`btn-primary ${action.disabled ? 'pointer-events-none opacity-50' : ''}`}
             >
-              {ActionIcon && <ActionIcon className="w-4 h-4" strokeWidth={2} aria-hidden="true" />}
+              {ActionIcon && <ActionIcon className="w-4 h-4" aria-hidden="true" />}
               {action.label}
             </ActionComponent>
           )}
         </div>
 
         <div className="relative mt-7">
-          <Search
+          <MagnifyingGlass
             className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-bronze"
-            strokeWidth={1.75}
             aria-hidden="true"
           />
           <input
@@ -90,7 +90,7 @@ export function PageHeader({
               aria-label="Очистить поиск"
               className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-sm text-bronze hover:text-foreground transition-colors"
             >
-              <X className="w-4 h-4" strokeWidth={1.75} />
+              <X className="w-4 h-4" />
             </button>
           )}
         </div>

@@ -1,4 +1,4 @@
-import { Bot, Loader2 } from 'lucide-react';
+import { Robot, CircleNotch } from '@phosphor-icons/react';
 import ReactMarkdown from 'react-markdown';
 import { AIAnswer } from '../../types';
 
@@ -14,10 +14,10 @@ export function AIChatSection({ isLoading, answer }: AIChatSectionProps) {
     <div className="px-8 lg:px-12 pt-8">
       <div className="max-w-5xl bg-card border border-border border-l-[3px] border-l-tertiary rounded-[4px] p-6">
         <div className="flex items-center gap-2.5 mb-3">
-          <Bot className="w-[15px] h-[15px] text-tertiary-text" strokeWidth={1.75} aria-hidden="true" />
+          <Robot className="w-[15px] h-[15px] text-tertiary-text" aria-hidden="true" />
           <span className="label-caps text-[11px] text-tertiary-text">Ответ ИИ</span>
           {isLoading && (
-            <Loader2 className="w-4 h-4 animate-spin text-bronze" strokeWidth={1.75} aria-hidden="true" />
+            <CircleNotch className="w-4 h-4 animate-spin text-bronze" aria-hidden="true" />
           )}
         </div>
 

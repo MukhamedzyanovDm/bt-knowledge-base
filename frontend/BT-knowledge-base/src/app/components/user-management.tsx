@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { UserPlus, Shield, Settings } from 'lucide-react';
+import { UserPlus, Shield, GearSix } from '@phosphor-icons/react';
 import { PageHeader } from './ui/page-header';
 
 export function UserManagement() {
@@ -32,7 +32,7 @@ export function UserManagement() {
           Сейчас все сотрудники имеют доступ к чтению базы знаний.
         </p>
         <button className="mt-6 flex items-center gap-2 text-blue-600 font-semibold hover:underline">
-          <Settings className="w-4 h-4" />
+          <GearSix className="w-4 h-4" />
           Настроить интеграцию с Active Directory
         </button>
       </div>

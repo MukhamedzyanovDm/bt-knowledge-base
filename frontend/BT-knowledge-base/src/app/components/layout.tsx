@@ -1,11 +1,11 @@
 import { Outlet, Link, useLocation } from 'react-router';
-import { Building2, FileText, Users, LogOut } from 'lucide-react';
+import { Buildings, FileText, Users, SignOut } from '@phosphor-icons/react';
 
 export function Layout() {
   const location = useLocation();
 
   const navItems = [
-    { path: '/', label: 'Структура компании', icon: Building2 },
+    { path: '/', label: 'Структура компании', icon: Buildings },
     { path: '/docs', label: 'Документы', icon: FileText },
     { path: '/users', label: 'Пользователи', icon: Users },
   ];
@@ -46,7 +46,7 @@ export function Layout() {
                 {active && (
                   <span className="absolute -left-8 top-1/2 -translate-y-1/2 w-[3px] h-4 bg-tertiary" aria-hidden="true" />
                 )}
-                <Icon className="w-[15px] h-[15px] mt-px shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <Icon className="w-[15px] h-[15px] mt-px shrink-0" aria-hidden="true" />
                 <span>{item.label}</span>
               </Link>
             );
@@ -60,7 +60,7 @@ export function Layout() {
             to="/login"
             className="mt-5 inline-flex items-center gap-2 font-display text-[13px] font-medium tracking-[0.01em] text-bronze hover:text-tertiary-text transition-colors"
           >
-            <LogOut className="w-[14px] h-[14px]" strokeWidth={1.75} aria-hidden="true" />
+            <SignOut className="w-[14px] h-[14px]" aria-hidden="true" />
             Выход
           </Link>
         </div>

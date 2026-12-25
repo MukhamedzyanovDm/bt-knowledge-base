@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Plus, Search, ArrowLeft } from 'lucide-react';
+import { Plus, MagnifyingGlass, ArrowLeft } from '@phosphor-icons/react';
 import { ArticleListItem, AIAnswer } from '../../types';
 import { fetchArticles } from '../../api/client';
 import { PageHeader } from '../ui/page-header';
@@ -157,7 +157,7 @@ export function ArticlesList() {
               </div>
             ) : filteredArticles.length === 0 ? (
               <div className="py-24 flex flex-col items-center text-center">
-                <Search className="w-6 h-6 text-bronze mb-5" strokeWidth={1.5} aria-hidden="true" />
+                <MagnifyingGlass className="w-6 h-6 text-bronze mb-5" aria-hidden="true" />
                 {department && !searchQuery ? (
                   <>
                     <h3 className="text-[18px] font-semibold text-foreground">
@@ -167,7 +167,7 @@ export function ArticlesList() {
                       В отделе «{department.name}» ещё нет загруженных материалов. Загляните позже или откройте другой отдел.
                     </p>
                     <Link to="/" className="btn-secondary mt-6">
-                      <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                      <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                       Все отделы
                     </Link>
                   </>

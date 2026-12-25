@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams, useLocation } from 'react-router';
-import { Pencil, ArrowLeft, Loader2, Sparkles } from 'lucide-react';
+import { PencilSimple, ArrowLeft, CircleNotch, Sparkle } from '@phosphor-icons/react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
@@ -53,7 +53,7 @@ export function ArticleView() {
   if (isLoading) {
     return (
       <div className="h-full flex items-center justify-center bg-background">
-        <Loader2 className="w-7 h-7 animate-spin text-foreground" strokeWidth={1.5} aria-label="Загрузка статьи" />
+        <CircleNotch className="w-7 h-7 animate-spin text-foreground" aria-label="Загрузка статьи" />
       </div>
     );
   }
@@ -64,7 +64,7 @@ export function ArticleView() {
         <div className="label-caps text-[11px] text-bronze mb-3">Ошибка</div>
         <h2 className="text-[24px] font-bold text-foreground">Статья не найдена</h2>
         <Link to="/docs" className="btn-secondary mt-6">
-          <ArrowLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           К списку статей
         </Link>
       </div>
@@ -85,11 +85,11 @@ export function ArticleView() {
               to="/docs"
               className="inline-flex items-center gap-2 label-caps text-[11px] text-bronze hover:text-foreground transition-colors"
             >
-              <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               Назад к списку
             </Link>
             <Link to={`/articles/${id}/edit`} className="btn-secondary">
-              <Pencil className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+              <PencilSimple className="w-3.5 h-3.5" aria-hidden="true" />
               Редактировать
             </Link>
           </div>
@@ -112,12 +112,12 @@ export function ArticleView() {
           {hasSummaryBlock && (
             <section className="mb-12 bg-background border border-border border-l-[3px] border-l-tertiary rounded-[4px] px-5 sm:px-6 py-5">
               <div className="flex items-center gap-2.5 mb-3">
-                <Sparkles className="w-[15px] h-[15px] text-tertiary-text" strokeWidth={1.75} aria-hidden="true" />
+                <Sparkle className="w-[15px] h-[15px] text-tertiary-text" aria-hidden="true" />
                 <span className="label-caps text-[11px] text-tertiary-text">
                   ИИ · {searchQuery ? 'ответ на ваш вопрос' : 'самое главное в инструкции'}
                 </span>
                 {isSummaryLoading && (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-bronze ml-auto" strokeWidth={1.75} aria-hidden="true" />
+                  <CircleNotch className="w-3.5 h-3.5 animate-spin text-bronze ml-auto" aria-hidden="true" />
                 )}
               </div>
 

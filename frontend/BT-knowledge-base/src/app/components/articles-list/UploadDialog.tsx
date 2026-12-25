@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Upload, Loader2, CheckCircle2, AlertCircle, ChevronDown } from 'lucide-react';
+import { UploadSimple, CircleNotch, CheckCircle, WarningCircle, CaretDown } from '@phosphor-icons/react';
 import {
   Dialog,
   DialogContent,
@@ -131,9 +131,8 @@ export function UploadDialog({ isOpen, onClose, onUploadSuccess }: UploadDialogP
                 <option value="DOC">Документ (DOC)</option>
                 <option value="PRK">Приказ (PRK)</option>
               </select>
-              <ChevronDown
+              <CaretDown
                 className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-bronze"
-                strokeWidth={1.75}
                 aria-hidden="true"
               />
             </div>
@@ -152,14 +151,14 @@ export function UploadDialog({ isOpen, onClose, onUploadSuccess }: UploadDialogP
               >
                 {status === 'uploading' ? (
                   <>
-                    <Loader2 className="w-8 h-8 text-foreground animate-spin mb-4" strokeWidth={1.5} aria-hidden="true" />
+                    <CircleNotch className="w-8 h-8 text-foreground animate-spin mb-4" aria-hidden="true" />
                     <p className="text-[15px] font-medium text-foreground">Обработка документа</p>
                     <p className="text-[13px] text-bronze mt-1">Конвертируем в Markdown и индексируем</p>
                   </>
                 ) : (
                   <>
                     <div className="w-10 h-10 border border-border rounded-[4px] flex items-center justify-center mb-4 text-foreground">
-                      <Upload className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
+                      <UploadSimple className="w-[18px] h-[18px]" aria-hidden="true" />
                     </div>
                     <p className="text-[15px] font-medium text-foreground">
                       Перетащите файл сюда
@@ -177,14 +176,14 @@ export function UploadDialog({ isOpen, onClose, onUploadSuccess }: UploadDialogP
               </div>
             ) : status === 'success' ? (
               <div className="w-full h-[200px] bg-card border border-border rounded-[4px] flex flex-col items-center justify-center text-center px-6">
-                <CheckCircle2 className="w-8 h-8 text-tertiary-text mb-4" strokeWidth={1.5} aria-hidden="true" />
+                <CheckCircle className="w-8 h-8 text-tertiary-text mb-4" aria-hidden="true" />
                 <div className="label-caps text-[11px] text-tertiary-text">Готово</div>
                 <p className="text-[15px] font-medium text-foreground mt-2">Файл загружен и проиндексирован</p>
                 <p className="text-[13px] text-bronze mt-1 break-all">{uploadedFile}</p>
               </div>
             ) : (
               <div className="w-full h-[200px] bg-card border border-border rounded-[4px] flex flex-col items-center justify-center text-center px-6">
-                <AlertCircle className="w-8 h-8 text-destructive mb-3" strokeWidth={1.5} aria-hidden="true" />
+                <WarningCircle className="w-8 h-8 text-destructive mb-3" aria-hidden="true" />
                 <div className="label-caps text-[11px] text-destructive">Ошибка загрузки</div>
                 <p className="text-[14px] text-foreground mt-2 max-w-[360px] break-words">{errorMessage}</p>
                 <button

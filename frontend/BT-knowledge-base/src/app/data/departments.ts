@@ -1,4 +1,5 @@
-import { Monitor, PenLine, Calculator, UserRound, Truck, Package, ClipboardCheck, type LucideIcon } from 'lucide-react';
+import { Monitor, PenNib, Calculator, User, Truck, Package, ClipboardText } from '@phosphor-icons/react';
+import type { Icon } from '@phosphor-icons/react';
 
 export interface DocType {
   key: string;
@@ -9,7 +10,7 @@ export interface DocType {
 export interface Department {
   slug: string;
   name: string;
-  icon: LucideIcon;
+  icon: Icon;
   /**
    * Категории документов, которые относятся к отделу.
    * Пока документы есть только у Отдела контента, остальные отделы пустые.
@@ -26,12 +27,12 @@ export const DOC_TYPES: DocType[] = [
 
 export const DEPARTMENTS: Department[] = [
   { slug: 'it', name: 'Информационные технологии', icon: Monitor, categories: [] },
-  { slug: 'content', name: 'Отдел контента', icon: PenLine, categories: ['Инструкции'] },
+  { slug: 'content', name: 'Отдел контента', icon: PenNib, categories: ['Инструкции'] },
   { slug: 'accounting', name: 'Бухгалтерия', icon: Calculator, categories: [] },
-  { slug: 'hr', name: 'Отдел кадров', icon: UserRound, categories: [] },
+  { slug: 'hr', name: 'Отдел кадров', icon: User, categories: [] },
   { slug: 'logistics', name: 'Отдел логистики', icon: Truck, categories: [] },
   { slug: 'warehouse', name: 'Склад', icon: Package, categories: [] },
-  { slug: 'audit', name: 'Контрольно-ревизионный отдел', icon: ClipboardCheck, categories: [] },
+  { slug: 'audit', name: 'Контрольно-ревизионный отдел', icon: ClipboardText, categories: [] },
 ];
 
 export function getDepartmentBySlug(slug?: string | null) {
