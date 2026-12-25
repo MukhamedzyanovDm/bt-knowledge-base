@@ -27,9 +27,9 @@ export function Departments() {
               >
                 <h2 className="min-h-[2.4em] flex items-start gap-3 text-[18px] font-semibold leading-[1.2] tracking-[-0.01em] text-foreground">
                   <span className="w-8 h-8 mt-[-3px] shrink-0 rounded-[6px] bg-background border border-border flex items-center justify-center text-bronze">
-                    <Icon className="w-[17px] h-[17px]" aria-hidden="true" />
+                    <Icon weight="bold" className="w-[17px] h-[17px]" aria-hidden="true" />
                   </span>
-                  <span className="min-w-0 text-balance pt-[3px]">{department.name}</span>
+                  <span className="min-w-0 break-words hyphens-auto pt-[3px]">{department.name}</span>
                 </h2>
 
                 <ul className="mt-5 pt-3 border-t border-border flex flex-col">

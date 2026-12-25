@@ -14,10 +14,10 @@ export function AIChatSection({ isLoading, answer }: AIChatSectionProps) {
     <div className="px-8 lg:px-12 pt-8">
       <div className="max-w-5xl bg-card border border-border border-l-[3px] border-l-tertiary rounded-[4px] p-6">
         <div className="flex items-center gap-2.5 mb-3">
-          <Robot className="w-[15px] h-[15px] text-tertiary-text" aria-hidden="true" />
+          <Robot weight="bold" className="w-[15px] h-[15px] text-tertiary-text" aria-hidden="true" />
           <span className="label-caps text-[11px] text-tertiary-text">Ответ ИИ</span>
           {isLoading && (
-            <CircleNotch className="w-4 h-4 animate-spin text-bronze" aria-hidden="true" />
+            <CircleNotch weight="bold" className="w-4 h-4 animate-spin text-bronze" aria-hidden="true" />
           )}
         </div>
 

@@ -43,7 +43,7 @@ export function PageHeader({
             to={backLink.to}
             className="inline-flex items-center gap-2 label-caps text-[11px] text-bronze hover:text-foreground transition-colors mb-6"
           >
-            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            <ArrowLeft weight="bold" className="w-3.5 h-3.5" aria-hidden="true" />
             {backLink.label}
           </Link>
         )}
@@ -64,14 +64,14 @@ export function PageHeader({
               disabled={action.disabled}
               className={`btn-primary ${action.disabled ? 'pointer-events-none opacity-50' : ''}`}
             >
-              {ActionIcon && <ActionIcon className="w-4 h-4" aria-hidden="true" />}
+              {ActionIcon && <ActionIcon weight="bold" className="w-4 h-4" aria-hidden="true" />}
               {action.label}
             </ActionComponent>
           )}
         </div>
 
         <div className="relative mt-7">
-          <MagnifyingGlass
+          <MagnifyingGlass weight="bold"
             className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-bronze"
             aria-hidden="true"
           />
@@ -90,7 +90,7 @@ export function PageHeader({
               aria-label="Очистить поиск"
               className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-sm text-bronze hover:text-foreground transition-colors"
             >
-              <X className="w-4 h-4" />
+              <X weight="bold" className="w-4 h-4" />
             </button>
           )}
         </div>

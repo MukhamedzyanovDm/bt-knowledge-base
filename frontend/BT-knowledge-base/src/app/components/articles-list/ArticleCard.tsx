@@ -81,7 +81,7 @@ export function ArticleCard({ article, onRefresh, searchQuery }: ArticleCardProp
           aria-label={`Удалить статью «${article.title}»`}
           className="absolute right-0 top-1/2 -translate-y-1/2 p-2 rounded-sm text-bronze opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-destructive hover:bg-background transition-all"
         >
-          <Trash className="w-[15px] h-[15px]" aria-hidden="true" />
+          <Trash weight="bold" className="w-[15px] h-[15px]" aria-hidden="true" />
         </button>
       </div>
 
@@ -89,7 +89,7 @@ export function ArticleCard({ article, onRefresh, searchQuery }: ArticleCardProp
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2.5 text-[20px] font-semibold text-foreground">
-              <Warning className="w-5 h-5 text-destructive" aria-hidden="true" />
+              <Warning weight="bold" className="w-5 h-5 text-destructive" aria-hidden="true" />
               Удалить статью?
             </AlertDialogTitle>
             <AlertDialogDescription className="text-[14.5px] leading-relaxed text-bronze">
@@ -108,7 +108,7 @@ export function ArticleCard({ article, onRefresh, searchQuery }: ArticleCardProp
             >
               {isDeleting ? (
                 <>
-                  <CircleNotch className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  <CircleNotch weight="bold" className="w-4 h-4 animate-spin" aria-hidden="true" />
                   Удаление...
                 </>
               ) : (

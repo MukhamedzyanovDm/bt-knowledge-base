@@ -82,12 +82,12 @@ export function Login() {
 
             <button type="submit" className="btn-primary w-full h-12 mt-2">
               Войти в систему
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              <ArrowRight weight="bold" className="w-4 h-4" aria-hidden="true" />
             </button>
           </form>
 
           <div className="mt-9 pt-6 border-t border-border flex items-center gap-2.5 text-[12.5px] text-bronze">
-            <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <ShieldCheck weight="bold" className="w-4 h-4 shrink-0" aria-hidden="true" />
             Доступ выдаёт администратор базы знаний
           </div>
         </div>
