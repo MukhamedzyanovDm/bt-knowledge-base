@@ -42,8 +42,8 @@ components:
     backgroundColor: transparent
     textColor: "{colors.primary}"
     borderColor: "{colors.border}"
-    rounded: "{rounded.sm}"
-    padding: "12px 20px"
+    rounded: "{rounded.md}"
+    padding: "13px 20px"
   card:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.primary}"
@@ -124,8 +124,8 @@ Corner radius scale:
 - backgroundColor: `transparent`
 - borderColor: `{colors.border}`
 - textColor: `{colors.primary}`
-- rounded: `{rounded.sm}`
-- padding: `12px 20px`
+- rounded: `{rounded.md}`
+- padding: `13px 20px` (min-height 42px, как у primary)
 
 ### card
 - backgroundColor: `{colors.surface}`
