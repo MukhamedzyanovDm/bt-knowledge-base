@@ -508,96 +508,36 @@ async def get_article_summary(filename: str, request: SummaryRequest):
         print(f"Error generating summary: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
-@app.post("/ask", response_model=AskResponse)
-async def ask_llm(request: QueryRequest):
+def _article_meta(filename: str) -> dict:
+    """Метаданные документа для карточки источника."""
+    file_path = os.path.join(PROCESSED_DOCS_DIR, filename)
+    prefix_categories = {
+        "INF_": "Инструкции",
+        "REG_": "Регламенты",
+        "DOC_": "Документы",
+        "PRK_": "Приказы",
+    }
+    title = filename.replace(".md", "").replace("_", " ").title()
     try:
-        query_lower = request.query.lower()
-        # Remove small/common words for title matching
-        stop_words_list = ["как", "сделать", "добавить", "создать", "инструкция", "помощь"]
-        query_words = [w for w in query_lower.split() if len(w) >= 3 and w not in stop_words_list]
-        
-        print(f"Query received: {request.query}")
-        print(f"Significant words for title search: {query_words}")
-        
-        # 1. Поиск приоритетных файлов по названию (STEM-LIKE)
-        all_files = [f for f in os.listdir(PROCESSED_DOCS_DIR) if f.endswith(".md")]
-        priority_files = {} # filename -> bonus_weight
-        
-        for fname in all_files:
-            fname_clean = fname.lower().replace(".md", "").replace("-", " ").replace("_", " ")
-            match_count = 0
-            for word in query_words:
-                # Stem-like matching: check if word starts with or contains
-                if word in fname_clean or any(word[:4] in part for part in fname_clean.split()):
-                    match_count += 1
-            
-            if match_count > 0:
-                # NON-LINEAR BONUS: 1 match = 50, 2 matches = 150, 3 matches = 300
-                bonus = (match_count ** 2) * 40 + 10
-                priority_files[fname] = bonus
-        
-        # 2. Векторный поиск
-        docs = vectorstore.similarity_search(request.query, k=15)
-        
-        # 3. Анализ релевантности и конфликтов
-        file_stats = {}
-        for d in docs:
-            fname = d.metadata.get("filename")
-            bonus = priority_files.get(fname, 0)
-            # Weight = count of relevant chunks + large bonus for title matches
-            file_stats[fname] = file_stats.get(fname, 0) + 1 + bonus
-        
-        sorted_files = sorted(file_stats.keys(), key=lambda x: file_stats[x], reverse=True)
-        
-        # ЛОГИРОВАНИЕ ДЛЯ ОТЛАДКИ
-        print("--- DEBUG WEIGHTS ---")
-        for f in sorted_files[:5]:
-            print(f"File: {f}, Weight: {file_stats[f]}")
+        with open(file_path, "r", encoding="utf-8") as fh:
+            first_line = fh.readline().strip()
+            if first_line:
+                title = first_line.lstrip("# ").replace("\\", "")
+    except Exception:
+        pass
+    try:
+        updated = datetime.fromtimestamp(os.path.getmtime(file_path)).strftime("%d.%m.%Y")
+    except Exception:
+        updated = ""
+    return {
+        "id": filename,
+        "title": title,
+        "category": prefix_categories.get(filename[:4], "Инструкции"),
+        "updated": updated,
+    }
 
-        is_ambiguous = False
-        primary_files = sorted_files[:1]
 
-        if len(sorted_files) > 1:
-            weight1 = file_stats[sorted_files[0]]
-            weight2 = file_stats[sorted_files[1]]
-            # Tightened threshold: 0.9 (was 0.8)
-            if weight2 > weight1 * 0.9: 
-                is_ambiguous = True
-                primary_files = sorted_files[:3] 
-        
-        print(f"Is Ambiguous: {is_ambiguous}, Primary Files: {primary_files}")
-
-        # 4. Сбор контекста
-        context_parts = []
-        sources = []
-        for filename in primary_files:
-            # 4.1. Всегда берем начало файла (chunk 0) как ОСНОВНУЮ СТРУКТУРУ
-            res = vectorstore.get(where={
-                "$and": [
-                    {"filename": {"$eq": filename}},
-                    {"chunk_index": {"$eq": 0}}
-                ]
-            })
-            if res and res["documents"]:
-                context_parts.append(f"### ОСНОВНОЙ ПЛАН (АЛГОРИТМ) ИЗ {filename}:\n{res['documents'][0]}")
-            
-            # 4.2. Добавляем детальные куски из векторного поиска
-            if not is_ambiguous:
-                leader_chunks = [d for d in docs if d.metadata.get("filename") == filename]
-                # Берем только топ-5 деталей, чтобы не перегружать модель
-                details_text = "\n\n".join([d.page_content for d in leader_chunks[:5]])
-                if details_text:
-                    context_parts.append(f"### ДЕТАЛЬНЫЕ ИНСТРУКЦИИ К ЭТАПАМ:\n{details_text}")
-            
-            sources.append(filename)
-
-        context = "\n\n".join(context_parts)
-        sources = list(set(sources))
-
-        # 5. Промпты
-        # СЛОВАРЬ (для расшифровки): ШЦ = Шинный центр, ППВ = Партнерский пункт выдачи
-        if is_ambiguous:
-            prompt_text = """
+AMBIGUOUS_PROMPT = """
 Ты — ИИ-ассистент базы знаний BlackTyres. По запросу найдено несколько тем.
 Перечисли их кратко, чтобы пользователь уточнил выбор.
 
@@ -616,8 +556,9 @@ async def ask_llm(request: QueryRequest):
 ВОПРОС:
 {question}
 """
-        else:
-            prompt_text = """
+
+
+ASK_PROMPT = """
 Ты — ИИ-ассистент базы знаний BlackTyres. Твоя цель — выдать ПЛАН (алгоритм) действий.
 
 СЛОВАРЬ РАСШИФРОВКИ:
@@ -641,20 +582,137 @@ async def ask_llm(request: QueryRequest):
 {question}
 """
 
-        prompt = ChatPromptTemplate.from_template(prompt_text)
+
+def _prepare_ask(query: str) -> dict:
+    """Поиск по базе знаний: выбирает документы, собирает контекст и промпт."""
+    query_lower = query.lower()
+    stop_words_list = ["как", "сделать", "добавить", "создать", "инструкция", "помощь"]
+    query_words = [w for w in query_lower.split() if len(w) >= 3 and w not in stop_words_list]
+
+    print(f"Query received: {query}")
+    print(f"Significant words for title search: {query_words}")
+
+    # 1. Поиск приоритетных файлов по названию (STEM-LIKE)
+    all_files = [f for f in os.listdir(PROCESSED_DOCS_DIR) if f.endswith(".md")]
+    priority_files = {}
+
+    for fname in all_files:
+        fname_clean = fname.lower().replace(".md", "").replace("-", " ").replace("_", " ")
+        match_count = 0
+        for word in query_words:
+            if word in fname_clean or any(word[:4] in part for part in fname_clean.split()):
+                match_count += 1
+        if match_count > 0:
+            bonus = (match_count ** 2) * 40 + 10
+            priority_files[fname] = bonus
+
+    # 2. Векторный поиск
+    docs = vectorstore.similarity_search(query, k=15)
+
+    # 3. Анализ релевантности и конфликтов
+    file_stats = {}
+    for d in docs:
+        fname = d.metadata.get("filename")
+        bonus = priority_files.get(fname, 0)
+        file_stats[fname] = file_stats.get(fname, 0) + 1 + bonus
+
+    sorted_files = sorted(file_stats.keys(), key=lambda x: file_stats[x], reverse=True)
+
+    print("--- DEBUG WEIGHTS ---")
+    for f in sorted_files[:5]:
+        print(f"File: {f}, Weight: {file_stats[f]}")
+
+    is_ambiguous = False
+    primary_files = sorted_files[:1]
+
+    if len(sorted_files) > 1:
+        weight1 = file_stats[sorted_files[0]]
+        weight2 = file_stats[sorted_files[1]]
+        if weight2 > weight1 * 0.9:
+            is_ambiguous = True
+            primary_files = sorted_files[:3]
+
+    print(f"Is Ambiguous: {is_ambiguous}, Primary Files: {primary_files}")
+
+    # 4. Сбор контекста
+    context_parts = []
+    sources = []
+    for filename in primary_files:
+        res = vectorstore.get(where={
+            "$and": [
+                {"filename": {"$eq": filename}},
+                {"chunk_index": {"$eq": 0}}
+            ]
+        })
+        if res and res["documents"]:
+            context_parts.append(f"### ОСНОВНОЙ ПЛАН (АЛГОРИТМ) ИЗ {filename}:\n{res['documents'][0]}")
+
+        if not is_ambiguous:
+            leader_chunks = [d for d in docs if d.metadata.get("filename") == filename]
+            details_text = "\n\n".join([d.page_content for d in leader_chunks[:5]])
+            if details_text:
+                context_parts.append(f"### ДЕТАЛЬНЫЕ ИНСТРУКЦИИ К ЭТАПАМ:\n{details_text}")
+
+        sources.append(filename)
+
+    return {
+        "context": "\n\n".join(context_parts),
+        "sources": list(dict.fromkeys(sources)),
+        "is_ambiguous": is_ambiguous,
+        "prompt_text": AMBIGUOUS_PROMPT if is_ambiguous else ASK_PROMPT,
+    }
+
+
+@app.post("/ask", response_model=AskResponse)
+async def ask_llm(request: QueryRequest):
+    try:
+        prepared = _prepare_ask(request.query)
+        prompt = ChatPromptTemplate.from_template(prepared["prompt_text"])
         chain = prompt | llm
-        result = chain.invoke({"context": context, "question": request.query})
-        answer = result.content if hasattr(result, 'content') else str(result)
-        
-        # ЛОГИРОВАНИЕ ОТВЕТА
+        result = chain.invoke({"context": prepared["context"], "question": request.query})
+        answer = result.content if hasattr(result, "content") else str(result)
         print(f"AI Answer Generated:\n{answer}\n{'-'*40}")
-        
-        return AskResponse(answer=answer.strip(), sources=sources)
+        return AskResponse(answer=answer.strip(), sources=prepared["sources"])
     except Exception as e:
         print(f"Error in /ask: {e}")
         import traceback
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/ask/stream")
+async def ask_llm_stream(request: QueryRequest):
+    """То же, что /ask, но ответ отдаётся потоком NDJSON: meta → delta… → done."""
+    import json as _json
+
+    try:
+        prepared = _prepare_ask(request.query)
+    except Exception as e:
+        print(f"Error preparing /ask/stream: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+    meta = {
+        "type": "meta",
+        "ambiguous": prepared["is_ambiguous"],
+        "sources": [_article_meta(s) for s in prepared["sources"]],
+    }
+
+    async def event_stream():
+        yield _json.dumps(meta, ensure_ascii=False) + "\n"
+        try:
+            prompt = ChatPromptTemplate.from_template(prepared["prompt_text"])
+            chain = prompt | llm
+            async for chunk in chain.astream({"context": prepared["context"], "question": request.query}):
+                text = chunk.content if hasattr(chunk, "content") else str(chunk)
+                if text:
+                    yield _json.dumps({"type": "delta", "text": text}, ensure_ascii=False) + "\n"
+            print(f"AI stream answer completed for: {request.query}")
+            yield _json.dumps({"type": "done"}) + "\n"
+        except Exception as e:
+            print(f"Error in /ask/stream: {e}")
+            yield _json.dumps({"type": "error", "detail": str(e)}, ensure_ascii=False) + "\n"
+
+    return StreamingResponse(event_stream(), media_type="application/x-ndjson")
 
 if __name__ == "__main__":
     import uvicorn
