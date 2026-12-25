@@ -126,7 +126,7 @@ export function ArticleImprove() {
             Исправить по кейсу
           </h1>
           <p className="mt-3 text-[14.5px] text-bronze leading-snug max-w-[620px]">
-            Опишите, что произошло на практике, — ИИ найдёт место в инструкции и предложит точечную правку.
+            Опишите, что произошло на практике: ИИ найдёт место в инструкции и предложит точечную правку.
           </p>
           {articleTitle && (
             <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
