@@ -120,8 +120,8 @@ export function ArticlesList() {
       />
 
       {/* Tabs */}
-      <div className="px-8 lg:px-12 border-b border-border">
-        <div className="max-w-5xl flex gap-8 overflow-x-auto">
+      <div className="px-4 sm:px-8 lg:px-12 border-b border-border">
+        <div className="max-w-5xl flex gap-6 sm:gap-8 overflow-x-auto">
           {categories.map((category) => {
             const active = selectedCategory === category;
             return (
@@ -147,7 +147,7 @@ export function ArticlesList() {
       <div className="flex-1 overflow-y-auto">
         <AIChatSection isLoading={isAiLoading} answer={aiAnswer} />
 
-        <div className="px-8 lg:px-12 pb-16">
+        <div className="px-4 sm:px-8 lg:px-12 pb-16">
           <div className="max-w-5xl">
             {isLoading ? (
               <div className="py-16 space-y-5" aria-hidden="true">

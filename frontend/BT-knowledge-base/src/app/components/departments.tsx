@@ -4,7 +4,7 @@ import { DEPARTMENTS, DOC_TYPES } from '../data/departments';
 export function Departments() {
   return (
     <div className="h-full flex flex-col bg-background">
-      <header className="px-8 lg:px-12 pt-10 pb-8 border-b border-border flex-shrink-0">
+      <header className="px-4 sm:px-8 lg:px-12 pt-7 sm:pt-10 pb-6 sm:pb-8 border-b border-border flex-shrink-0">
         <div className="max-w-5xl">
           <h1 className="text-[28px] sm:text-[32px] font-bold tracking-[-0.02em] leading-[1.05] text-foreground">
             Структура компании
@@ -16,7 +16,7 @@ export function Departments() {
       </header>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="px-8 lg:px-12 py-8 pb-16">
+        <div className="px-4 sm:px-8 lg:px-12 py-6 sm:py-8 pb-16">
           <div className="max-w-5xl grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {DEPARTMENTS.map((department) => {
               const Icon = department.icon;

@@ -78,7 +78,7 @@ export function ArticleView() {
   return (
     <div className="h-full flex flex-col bg-background">
       {/* Header */}
-      <header className="px-8 lg:px-12 pt-8 pb-8 flex-shrink-0">
+      <header className="px-4 sm:px-8 lg:px-12 pt-6 sm:pt-8 pb-6 sm:pb-8 flex-shrink-0">
         <div className="max-w-[880px] mx-auto">
           <div className="flex items-center justify-between gap-4">
             <Link
@@ -106,8 +106,8 @@ export function ArticleView() {
       </header>
 
       {/* Content */}
-      <div className="flex-1 overflow-auto px-8 lg:px-12 pb-16">
-        <div className="max-w-[880px] mx-auto bg-card border border-border rounded-[8px] px-7 sm:px-14 py-9 sm:py-12">
+      <div className="flex-1 overflow-auto px-4 sm:px-8 lg:px-12 pb-16">
+        <div className="max-w-[880px] mx-auto bg-card border border-border rounded-[8px] px-5 sm:px-14 py-7 sm:py-12">
           {/* AI summary block */}
           {hasSummaryBlock && (
             <section className="mb-12 bg-background border border-border border-l-[3px] border-l-tertiary rounded-[4px] px-5 sm:px-6 py-5">

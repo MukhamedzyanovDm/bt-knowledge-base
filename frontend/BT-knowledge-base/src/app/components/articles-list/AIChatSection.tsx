@@ -11,7 +11,7 @@ export function AIChatSection({ isLoading, answer }: AIChatSectionProps) {
   if (!isLoading && !answer) return null;
 
   return (
-    <div className="px-8 lg:px-12 pt-8">
+    <div className="px-4 sm:px-8 lg:px-12 pt-8">
       <div className="max-w-5xl bg-card border border-border border-l-[3px] border-l-tertiary rounded-[4px] p-6">
         <div className="flex items-center gap-2.5 mb-3">
           <Robot weight="bold" className="w-[15px] h-[15px] text-tertiary-text" aria-hidden="true" />

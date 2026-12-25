@@ -36,7 +36,7 @@ export function PageHeader({
   const ActionComponent = action?.component || 'button';
 
   return (
-    <header className="bg-background border-b border-border px-8 lg:px-12 pt-10 pb-8">
+    <header className="bg-background border-b border-border px-4 sm:px-8 lg:px-12 pt-7 sm:pt-10 pb-6 sm:pb-8">
       <div className="max-w-5xl">
         {backLink && (
           <Link
@@ -70,7 +70,7 @@ export function PageHeader({
           )}
         </div>
 
-        <div className="relative mt-7">
+        <div className="relative mt-5 sm:mt-7">
           <MagnifyingGlass weight="bold"
             className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-bronze"
             aria-hidden="true"
