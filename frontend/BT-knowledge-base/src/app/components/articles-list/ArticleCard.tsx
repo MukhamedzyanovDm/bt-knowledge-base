@@ -60,16 +60,16 @@ export function ArticleCard({ article, onRefresh, searchQuery }: ArticleCardProp
           to={`/articles/${article.id}${searchQuery?.trim() ? `?q=${encodeURIComponent(searchQuery.trim())}` : ''}`}
           className="flex flex-wrap sm:flex-nowrap items-baseline gap-x-6 gap-y-1.5 py-5 px-4 -mx-4 pr-12 hover:bg-card transition-colors"
         >
-          <span className="label-caps text-[11px] text-bronze w-full sm:w-[128px] shrink-0">
-            {article.category}
-          </span>
-          <h3 className="flex-1 min-w-0 text-[16.5px] font-medium leading-snug tracking-[-0.01em] text-foreground group-hover:text-tertiary-text transition-colors">
+          <h3 className="flex-1 min-w-0 text-[17px] font-medium leading-snug tracking-[-0.01em] text-foreground group-hover:text-tertiary-text transition-colors">
             {article.title}
           </h3>
           {article.status === 'draft' && (
             <span className="label-caps text-[10.5px] text-tertiary-text shrink-0">Черновик</span>
           )}
-          <span className="label-caps text-[11px] text-bronze shrink-0 tabular-nums whitespace-nowrap">
+          <span className="label-caps text-[11px] text-bronze/80 shrink-0 whitespace-nowrap hidden sm:inline sm:w-[96px] sm:text-right">
+            {article.category}
+          </span>
+          <span className="label-caps text-[11px] text-bronze shrink-0 tabular-nums whitespace-nowrap sm:w-[76px] sm:text-right">
             {article.lastUpdated}
           </span>
         </Link>
