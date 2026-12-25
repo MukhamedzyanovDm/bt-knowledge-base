@@ -2,14 +2,10 @@ import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { ArrowRight, ShieldCheck, WarningCircle } from '@phosphor-icons/react';
 import { useAuth } from '../auth';
-import { MOCK_USERS, ROLE_LABELS } from '../data/users';
-
-// Три демо-аккаунта: по одному на роль (активные сотрудники из мок-базы)
-const DEMO_ACCOUNT_IDS = ['u-1', 'u-2', 'u-4'];
 
 export function Login() {
   const navigate = useNavigate();
-  const { user, login, loginAs } = useAuth();
+  const { user, login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -29,20 +25,6 @@ export function Login() {
       setError(result.error || 'Не удалось войти');
     }
   };
-
-  const handleDemoLogin = (userId: string) => {
-    setError('');
-    const result = loginAs(userId);
-    if (result.ok) {
-      navigate('/');
-    } else {
-      setError(result.error || 'Не удалось войти');
-    }
-  };
-
-  const demoAccounts = DEMO_ACCOUNT_IDS
-    .map((id) => MOCK_USERS.find((u) => u.id === id))
-    .filter((u): u is NonNullable<typeof u> => Boolean(u));
 
   return (
     <div className="min-h-screen flex bg-background text-foreground">
@@ -122,29 +104,6 @@ export function Login() {
               <ArrowRight weight="bold" className="w-4 h-4" aria-hidden="true" />
             </button>
           </form>
-
-          {/* Demo access */}
-          <div className="mt-8 pt-6 border-t border-border">
-            <div className="label-caps text-[11px] text-bronze mb-2">Демо-доступ</div>
-            <p className="text-[12.5px] text-bronze leading-snug mb-3">
-              Пароль любой. Нажмите на роль, чтобы войти без ввода:
-            </p>
-            <div className="flex flex-col">
-              {demoAccounts.map((account) => (
-                <button
-                  key={account.id}
-                  type="button"
-                  onClick={() => handleDemoLogin(account.id)}
-                  className="group flex items-baseline justify-between gap-3 py-2.5 border-t border-border first:border-t-0 text-left"
-                >
-                  <span className="text-[13.5px] font-medium text-foreground group-hover:text-tertiary-text transition-colors">
-                    {ROLE_LABELS[account.role]}
-                  </span>
-                  <span className="text-[12px] text-bronze truncate">{account.email}</span>
-                </button>
-              ))}
-            </div>
-          </div>
 
           <div className="mt-6 flex items-center gap-2.5 text-[12.5px] text-bronze">
             <ShieldCheck weight="bold" className="w-4 h-4 shrink-0" aria-hidden="true" />
