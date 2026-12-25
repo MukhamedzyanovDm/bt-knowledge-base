@@ -92,10 +92,16 @@ export function ArticleView() {
               Назад к списку
             </Link>
             {canEdit && (
-              <Link to={`/articles/${id}/edit`} className="btn-secondary">
-                <PencilSimple weight="bold" className="w-3.5 h-3.5" aria-hidden="true" />
-                Редактировать
-              </Link>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link to={`/articles/${id}/edit`} className="btn-secondary">
+                  <PencilSimple weight="bold" className="w-3.5 h-3.5" aria-hidden="true" />
+                  Редактировать
+                </Link>
+                <Link to={`/articles/${id}/improve`} className="btn-primary">
+                  <Sparkle weight="bold" className="w-4 h-4" aria-hidden="true" />
+                  Исправить по кейсу
+                </Link>
+              </div>
             )}
           </div>
 
