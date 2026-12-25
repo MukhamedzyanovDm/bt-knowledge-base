@@ -1,17 +1,48 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
-import { ArrowRight, ShieldCheck } from '@phosphor-icons/react';
+import { Navigate, useNavigate } from 'react-router';
+import { ArrowRight, ShieldCheck, WarningCircle } from '@phosphor-icons/react';
+import { useAuth } from '../auth';
+import { MOCK_USERS, ROLE_LABELS } from '../data/users';
+
+// Три демо-аккаунта: по одному на роль (активные сотрудники из мок-базы)
+const DEMO_ACCOUNT_IDS = ['u-1', 'u-2', 'u-4'];
 
 export function Login() {
   const navigate = useNavigate();
+  const { user, login, loginAs } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+
+  // Уже авторизован — сразу в приложение
+  if (user) {
+    return <Navigate to="/" replace />;
+  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Упрощённый вход на текущем этапе: авторизация и роли подключаются отдельно
-    navigate('/');
+    setError('');
+    const result = login(email, password);
+    if (result.ok) {
+      navigate('/');
+    } else {
+      setError(result.error || 'Не удалось войти');
+    }
   };
+
+  const handleDemoLogin = (userId: string) => {
+    setError('');
+    const result = loginAs(userId);
+    if (result.ok) {
+      navigate('/');
+    } else {
+      setError(result.error || 'Не удалось войти');
+    }
+  };
+
+  const demoAccounts = DEMO_ACCOUNT_IDS
+    .map((id) => MOCK_USERS.find((u) => u.id === id))
+    .filter((u): u is NonNullable<typeof u> => Boolean(u));
 
   return (
     <div className="min-h-screen flex bg-background text-foreground">
@@ -37,13 +68,12 @@ export function Login() {
 
       {/* Form */}
       <main className="flex-1 flex items-center justify-center px-6 py-14">
-        <div className="w-full max-w-[360px]">
+        <div className="w-full max-w-[380px]">
           <div className="lg:hidden mb-10">
             <div className="font-display font-bold text-[17px] leading-none text-foreground">BlackTyres</div>
             <div className="label-caps text-[11px] text-bronze mt-2">База знаний</div>
           </div>
 
-          <div className="label-caps text-[11px] text-bronze mb-3">Вход в систему</div>
           <h2 className="text-[32px] font-bold tracking-[-0.02em] leading-tight text-foreground">Вход</h2>
           <p className="text-[14px] text-bronze mt-2">Введите рабочий email и пароль.</p>
 
@@ -80,13 +110,43 @@ export function Login() {
               />
             </div>
 
-            <button type="submit" className="btn-primary w-full h-12 mt-2">
+            {error && (
+              <div role="alert" className="flex items-start gap-2 text-[13.5px] text-destructive leading-snug">
+                <WarningCircle weight="bold" className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <button type="submit" className="btn-primary w-full h-12 mt-1">
               Войти в систему
               <ArrowRight weight="bold" className="w-4 h-4" aria-hidden="true" />
             </button>
           </form>
 
-          <div className="mt-9 pt-6 border-t border-border flex items-center gap-2.5 text-[12.5px] text-bronze">
+          {/* Demo access */}
+          <div className="mt-8 pt-6 border-t border-border">
+            <div className="label-caps text-[11px] text-bronze mb-2">Демо-доступ</div>
+            <p className="text-[12.5px] text-bronze leading-snug mb-3">
+              Пароль любой. Нажмите на роль, чтобы войти без ввода:
+            </p>
+            <div className="flex flex-col">
+              {demoAccounts.map((account) => (
+                <button
+                  key={account.id}
+                  type="button"
+                  onClick={() => handleDemoLogin(account.id)}
+                  className="group flex items-baseline justify-between gap-3 py-2.5 border-t border-border first:border-t-0 text-left"
+                >
+                  <span className="text-[13.5px] font-medium text-foreground group-hover:text-tertiary-text transition-colors">
+                    {ROLE_LABELS[account.role]}
+                  </span>
+                  <span className="text-[12px] text-bronze truncate">{account.email}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-6 flex items-center gap-2.5 text-[12.5px] text-bronze">
             <ShieldCheck weight="bold" className="w-4 h-4 shrink-0" aria-hidden="true" />
             Доступ выдаёт администратор базы знаний
           </div>

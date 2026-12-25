@@ -24,6 +24,8 @@ import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import { Markdown } from 'tiptap-markdown';
 import { fetchArticle, updateArticle } from '../api/client';
+import { useAuth } from '../auth';
+import { AccessDenied } from './access-denied';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
@@ -110,6 +112,7 @@ const AssetImage = Image.extend({
 
 export function ArticleEditor() {
   const { id } = useParams();
+  const { can } = useAuth();
   const [loaded, setLoaded] = useState<{ body: string; anchors: string[] } | null>(null);
   const [loadError, setLoadError] = useState('');
   const [isLoading, setIsLoading] = useState(true);
@@ -131,6 +134,15 @@ export function ArticleEditor() {
         setIsLoading(false);
       });
   }, [id]);
+
+  if (!can('edit')) {
+    return (
+      <AccessDenied
+        title="Редактирование недоступно"
+        text="Изменять инструкции могут только редакторы и администраторы базы знаний."
+      />
+    );
+  }
 
   if (isLoading) {
     return (

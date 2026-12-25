@@ -5,6 +5,7 @@ import { ArticleListItem, AIAnswer } from '../../types';
 import { fetchArticles } from '../../api/client';
 import { PageHeader } from '../ui/page-header';
 import { getDepartmentBySlug, getDocTypeByKey } from '../../data/departments';
+import { useAuth } from '../../auth';
 import { AIChatSection } from './AIChatSection';
 import { ArticleCard } from './ArticleCard';
 import { UploadDialog } from './UploadDialog';
@@ -21,6 +22,8 @@ export function ArticlesList() {
   const [selectedCategory, setSelectedCategory] = useState(docType?.category || 'Все');
   const [isLoading, setIsLoading] = useState(true);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const { can } = useAuth();
+  const canEdit = can('edit');
 
   // При переходе из карточки отдела с конкретным типом документа — выбираем нужную вкладку
   useEffect(() => {
@@ -106,18 +109,24 @@ export function ArticlesList() {
         setSearchQuery={setSearchQuery}
         searchPlaceholder="Найти инструкцию по названию..."
         onClearSearch={() => setSearchQuery('')}
-        action={{
-          label: 'Загрузить документ',
-          icon: Plus,
-          onClick: () => setIsUploadOpen(true),
-        }}
+        action={
+          canEdit
+            ? {
+                label: 'Загрузить документ',
+                icon: Plus,
+                onClick: () => setIsUploadOpen(true),
+              }
+            : undefined
+        }
       />
 
-      <UploadDialog
-        isOpen={isUploadOpen}
-        onClose={() => setIsUploadOpen(false)}
-        onUploadSuccess={loadArticles}
-      />
+      {canEdit && (
+        <UploadDialog
+          isOpen={isUploadOpen}
+          onClose={() => setIsUploadOpen(false)}
+          onUploadSuccess={loadArticles}
+        />
+      )}
 
       {/* Tabs */}
       <div className="px-4 sm:px-8 lg:px-12 border-b border-border">

@@ -7,7 +7,7 @@ import { ArticlesList } from '@/app/components/articles-list';
 import { ArticleView } from '@/app/components/article-view';
 import { ArticleEditor } from '@/app/components/article-editor';
 import { UserManagement } from '@/app/components/user-management';
-import { Layout } from '@/app/components/layout';
+import { ProtectedLayout } from '@/app/auth';
 
 export const router = createBrowserRouter([
   {
@@ -16,7 +16,7 @@ export const router = createBrowserRouter([
   },
   {
     path: '/',
-    Component: Layout,
+    Component: ProtectedLayout,
     children: [
       {
         index: true,

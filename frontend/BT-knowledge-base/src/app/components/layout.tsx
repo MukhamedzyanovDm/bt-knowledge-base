@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Outlet, Link, useLocation } from 'react-router';
+import { Outlet, Link, useLocation, useNavigate } from 'react-router';
 import { Buildings, FileText, Sparkle, ChartBar, Users, SignOut, List, X } from '@phosphor-icons/react';
+import { useAuth } from '../auth';
 
 export function Layout() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, roleLabel, logout, can } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   // Закрываем мобильное меню при переходе на другую страницу
@@ -31,7 +34,7 @@ export function Layout() {
     { path: '/docs', label: 'Документы', icon: FileText },
     { path: '/ask', label: 'ИИ-поиск', icon: Sparkle },
     { path: '/dashboard', label: 'Дашборд', icon: ChartBar },
-    { path: '/users', label: 'Пользователи', icon: Users },
+    ...(can('manageUsers') ? [{ path: '/users', label: 'Пользователи', icon: Users }] : []),
   ];
 
   const isActive = (path: string) => {
@@ -71,17 +74,24 @@ export function Layout() {
     </nav>
   );
 
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
   const renderUser = () => (
     <div className="mt-auto pt-6 border-t border-border">
-      <div className="text-[13.5px] font-medium text-foreground leading-tight">Администратор</div>
-      <div className="text-[12px] text-bronze mt-1">admin@blacktyres.ru</div>
-      <Link
-        to="/login"
+      <div className="text-[13.5px] font-medium text-foreground leading-tight">{user?.name}</div>
+      <div className="text-[12px] text-bronze mt-1 break-all">{user?.email}</div>
+      {roleLabel && <div className="label-caps text-[10.5px] text-bronze mt-2">{roleLabel}</div>}
+      <button
+        type="button"
+        onClick={handleLogout}
         className="mt-5 inline-flex items-center gap-2 font-display text-[13px] font-medium tracking-[0.01em] text-bronze hover:text-tertiary-text transition-colors"
       >
         <SignOut weight="bold" className="w-[14px] h-[14px]" aria-hidden="true" />
         Выход
-      </Link>
+      </button>
     </div>
   );
 

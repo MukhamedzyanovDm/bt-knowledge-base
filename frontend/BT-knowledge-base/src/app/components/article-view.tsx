@@ -6,6 +6,7 @@ import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import { Article } from '../types';
 import { fetchArticle, fetchArticleSummary } from '../api/client';
+import { useAuth } from '../auth';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
@@ -16,6 +17,8 @@ export function ArticleView() {
   const [isLoading, setIsLoading] = useState(true);
   const [summary, setSummary] = useState<string | null>(null);
   const [isSummaryLoading, setIsSummaryLoading] = useState(false);
+  const { can } = useAuth();
+  const canEdit = can('edit');
 
   // Вопрос из строки поиска, если пользователь пришёл из списка
   const queryParams = new URLSearchParams(location.search);
@@ -88,10 +91,12 @@ export function ArticleView() {
               <ArrowLeft weight="bold" className="w-3.5 h-3.5" aria-hidden="true" />
               Назад к списку
             </Link>
-            <Link to={`/articles/${id}/edit`} className="btn-secondary">
-              <PencilSimple weight="bold" className="w-3.5 h-3.5" aria-hidden="true" />
-              Редактировать
-            </Link>
+            {canEdit && (
+              <Link to={`/articles/${id}/edit`} className="btn-secondary">
+                <PencilSimple weight="bold" className="w-3.5 h-3.5" aria-hidden="true" />
+                Редактировать
+              </Link>
+            )}
           </div>
 
           <div className="mt-9 flex flex-wrap items-center gap-x-3 gap-y-1 label-caps text-[11px] text-bronze">

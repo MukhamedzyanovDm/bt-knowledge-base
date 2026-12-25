@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { Trash, Warning, CircleNotch } from '@phosphor-icons/react';
 import { ArticleListItem } from '../../types';
+import { useAuth } from '../../auth';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,6 +25,8 @@ interface ArticleCardProps {
 export function ArticleCard({ article, onRefresh, searchQuery }: ArticleCardProps) {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const { can } = useAuth();
+  const canEdit = can('edit');
 
   const handleDelete = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -74,15 +77,17 @@ export function ArticleCard({ article, onRefresh, searchQuery }: ArticleCardProp
           </span>
         </Link>
 
-        <button
-          type="button"
-          onClick={openDeleteDialog}
-          title="Удалить статью"
-          aria-label={`Удалить статью «${article.title}»`}
-          className="absolute right-0 top-1/2 -translate-y-1/2 p-2 rounded-sm text-bronze opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 hover:text-destructive hover:bg-background transition-all"
-        >
-          <Trash weight="bold" className="w-[15px] h-[15px]" aria-hidden="true" />
-        </button>
+        {canEdit && (
+          <button
+            type="button"
+            onClick={openDeleteDialog}
+            title="Удалить статью"
+            aria-label={`Удалить статью «${article.title}»`}
+            className="absolute right-0 top-1/2 -translate-y-1/2 p-2 rounded-sm text-bronze opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 hover:text-destructive hover:bg-background transition-all"
+          >
+            <Trash weight="bold" className="w-[15px] h-[15px]" aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>

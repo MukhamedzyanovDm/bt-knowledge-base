@@ -9,6 +9,8 @@ import {
   DialogDescription,
 } from './ui/dialog';
 import { DEPARTMENTS } from '../data/departments';
+import { useAuth } from '../auth';
+import { AccessDenied } from './access-denied';
 import {
   MOCK_USERS,
   AppUser,
@@ -27,6 +29,14 @@ const STATUS_STYLES: Record<AppUser['status'], string> = {
 };
 
 export function UserManagement() {
+  const { can } = useAuth();
+  if (!can('manageUsers')) {
+    return <AccessDenied />;
+  }
+  return <UsersContent />;
+}
+
+function UsersContent() {
   const [users, setUsers] = useState<AppUser[]>(MOCK_USERS);
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<'all' | UserRole>('all');
