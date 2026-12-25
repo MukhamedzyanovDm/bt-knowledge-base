@@ -6,21 +6,23 @@ colors:
   primary: "#232323"
   secondary: "#7B6E5B"
   tertiary: "#FF9300"
+  tertiary-top: "#F2A469"
+  tertiary-bottom: "#E78345"
   neutral: "#F8F7F7"
   surface: "#FFFFFF"
-  on-tertiary: "#FFFFFF"
+  on-tertiary: "#180E06"
   border: "#E8E6E3"
 typography:
   h1:
-    fontFamily: Public Sans
+    fontFamily: Golos Text
     fontSize: 3rem
     fontWeight: 700
   body-md:
-    fontFamily: Public Sans
+    fontFamily: Golos Text
     fontSize: 1rem
     fontWeight: 400
   label-caps:
-    fontFamily: Space Grotesk
+    fontFamily: Onest
     fontSize: 0.75rem
     fontWeight: 600
 rounded:
@@ -32,13 +34,14 @@ spacing:
   lg: 24px
 components:
   button-primary:
-    backgroundColor: "{colors.tertiary}"
+    backgroundColor: linear-gradient(180deg, {colors.tertiary-top} 0%, {colors.tertiary-bottom} 100%)
     textColor: "{colors.on-tertiary}"
-    rounded: "{rounded.sm}"
-    padding: "12px 20px"
+    rounded: "{rounded.md}"
+    padding: "14px 22px"
   button-secondary:
     backgroundColor: transparent
-    textColor: "{colors.tertiary}"
+    textColor: "{colors.primary}"
+    borderColor: "{colors.border}"
     rounded: "{rounded.sm}"
     padding: "12px 20px"
   card:
@@ -63,21 +66,32 @@ Architectural minimalism meets journalistic gravitas. The UI evokes a premium ma
 
 The palette is rooted in semantic tokens. Use the role (e.g. `{colors.primary}`) — never the hex literal — when authoring components.
 
-- **primary (#232323)**
-- **secondary (#7B6E5B)**
-- **tertiary (#FF9300)**
-- **neutral (#F8F7F7)**
-- **surface (#FFFFFF)**
-- **on-tertiary (#FFFFFF)**
-- **border (#E8E6E3)**
+- **primary (#232323)** — основной текст на светлом фоне
+- **secondary (#7B6E5B)** — бронзовый: вторичный текст, подписи, метаданные
+- **tertiary (#FF9300)** — оранжевый акцент: линии, подчёркивания, индикаторы, маркеры (плоская заливка)
+- **tertiary-top (#F2A469)** — верх градиента главной кнопки
+- **tertiary-bottom (#E78345)** — низ градиента главной кнопки
+- **neutral (#F8F7F7)** — тёплый нейтральный фон страниц
+- **surface (#FFFFFF)** — белые поверхности: карточки, поля ввода, «лист» статьи
+- **on-tertiary (#180E06)** — почти чёрный текст на оранжевой кнопке (контраст 7.0–9.3:1 на градиенте)
+- **border (#E8E6E3)** — hairline-бордеры и разделители
+
+### Градиент главной кнопки
+
+Единственный градиент в системе. Применяется только к `button-primary`: вертикальный, `linear-gradient(180deg, #F2A469 0%, #E78345 100%)`. На других элементах градиенты не используются; для плоских акцентов (линии, подчёркивания, активные табы) остаётся `tertiary (#FF9300)`.
 
 ## Typography
 
+Пара подобрана с поддержкой кириллицы (Public Sans и Space Grotesk её не содержат, поэтому заменены на аналоги, близкие по характеру). Шрифты лежат локально в `public/fonts/`.
+
 | Token | Font | Size | Weight |
 | --- | --- | --- | --- |
-| `h1` | Public Sans | 3rem | 700 |
-| `body-md` | Public Sans | 1rem | 400 |
-| `label-caps` | Space Grotesk | 0.75rem | 600 |
+| `h1` | Golos Text | 3rem | 700 |
+| `body-md` | Golos Text | 1rem | 400 |
+| `label-caps` | Onest | 0.75rem | 600 |
+
+- **Golos Text** — тексты и заголовки
+- **Onest** — `label-caps`, кнопки, навигация
 
 ## Layout
 
@@ -101,14 +115,15 @@ Corner radius scale:
 ## Components
 
 ### button-primary
-- backgroundColor: `{colors.tertiary}`
+- background: `linear-gradient(180deg, {colors.tertiary-top} 0%, {colors.tertiary-bottom} 100%)`
 - textColor: `{colors.on-tertiary}`
-- rounded: `{rounded.sm}`
-- padding: `12px 20px`
+- rounded: `{rounded.md}`
+- padding: `14px 22px`
 
 ### button-secondary
 - backgroundColor: `transparent`
-- textColor: `{colors.tertiary}`
+- borderColor: `{colors.border}`
+- textColor: `{colors.primary}`
 - rounded: `{rounded.sm}`
 - padding: `12px 20px`
 
@@ -126,7 +141,10 @@ Corner radius scale:
 
 ## Do's and Don'ts
 
-- Do use the tertiary color sparingly — only for the highest-emphasis action.
+- Do use the tertiary color sparingly — only for the highest-emphasis action or a thin accent line.
+- Do use the gradient only on `button-primary`; everywhere else tertiary stays flat.
+- Don't use drop shadows; separate layers with tone and a hairline border.
 - Don't combine more than two type families on a single screen.
 - Don't use full-width images without a generous bottom margin.
 - Do default to the warm neutral background; reserve pure white for cards.
+- Don't put white text on the orange gradient — use `on-tertiary` (#180E06).
