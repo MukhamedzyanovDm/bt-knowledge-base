@@ -88,3 +88,24 @@ export async function askAI(query: string): Promise<AIAnswer> {
   
   return data;
 }
+
+export async function updateArticle(id: string, content: string): Promise<{ status: string; lastUpdated?: string }> {
+  const response = await fetch(`${API_BASE_URL}/articles/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ content }),
+  });
+
+  if (!response.ok) {
+    let detail = 'Не удалось сохранить статью';
+    try {
+      const data = await response.json();
+      if (data?.detail) detail = data.detail;
+    } catch {
+      // ignore
+    }
+    throw new Error(detail);
+  }
+
+  return response.json();
+}

@@ -62,6 +62,9 @@ class QueryRequest(BaseModel):
 class SummaryRequest(BaseModel):
     query: Optional[str] = None
 
+class ArticleUpdate(BaseModel):
+    content: str
+
 class AskResponse(BaseModel):
     answer: str
     sources: List[str]
@@ -286,6 +289,32 @@ async def get_article(filename: str):
         updated = datetime.fromtimestamp(os.path.getmtime(file_path)).strftime("%d.%m.%Y")
         return {"filename": filename, "content": content, "lastUpdated": updated}
     except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.put("/articles/{filename}")
+async def update_article(filename: str, payload: ArticleUpdate):
+    if ".." in filename or filename.startswith("/"):
+        raise HTTPException(status_code=400, detail="Invalid filename")
+
+    file_path = os.path.join(PROCESSED_DOCS_DIR, filename)
+    if not os.path.exists(file_path):
+        raise HTTPException(status_code=404, detail="Article not found")
+
+    if not payload.content.strip():
+        raise HTTPException(status_code=400, detail="Article content is empty")
+
+    try:
+        with open(file_path, "w", encoding="utf-8") as f:
+            f.write(payload.content)
+
+        # Переиндексация: старые чанки файла удаляются в index_single_article
+        index_single_article(filename, payload.content)
+
+        updated = datetime.fromtimestamp(os.path.getmtime(file_path)).strftime("%d.%m.%Y")
+        print(f"Updated article: {filename}")
+        return {"status": "success", "filename": filename, "lastUpdated": updated}
+    except Exception as e:
+        print(f"Error updating article: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/articles/{filename}/summary")
