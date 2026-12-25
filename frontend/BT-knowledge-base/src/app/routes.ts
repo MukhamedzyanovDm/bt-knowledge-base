@@ -1,0 +1,36 @@
+import { createBrowserRouter } from 'react-router';
+import { Login } from '@/app/components/login';
+import { ArticlesList } from '@/app/components/articles-list';
+import { ArticleView } from '@/app/components/article-view';
+import { ArticleEditor } from '@/app/components/article-editor';
+import { UserManagement } from '@/app/components/user-management';
+import { Layout } from '@/app/components/layout';
+
+export const router = createBrowserRouter([
+  {
+    path: '/login',
+    Component: Login,
+  },
+  {
+    path: '/',
+    Component: Layout,
+    children: [
+      {
+        index: true,
+        Component: ArticlesList,
+      },
+      {
+        path: 'articles/:id',
+        Component: ArticleView,
+      },
+      {
+        path: 'articles/:id/edit',
+        Component: ArticleEditor,
+      },
+      {
+        path: 'users',
+        Component: UserManagement,
+      },
+    ],
+  },
+]);

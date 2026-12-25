@@ -1,0 +1,82 @@
+import { Article, ArticleListItem, AIAnswer } from '../types';
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+
+export async function fetchArticles(): Promise<ArticleListItem[]> {
+  const response = await fetch(`${API_BASE_URL}/list-articles`);
+  if (!response.ok) {
+    throw new Error('Failed to fetch articles');
+  }
+  return response.json();
+}
+
+export async function fetchArticle(id: string): Promise<Article> {
+  const response = await fetch(`${API_BASE_URL}/articles/${id}`);
+  if (!response.ok) {
+    throw new Error('Failed to fetch article');
+  }
+  const data = await response.json();
+  
+  // Extract title from content if needed (logic from ArticleView)
+  const lines = data.content.split(/\r?\n/);
+  const firstLine = lines[0] ? lines[0].replace(/^#+\s*/, '') : '';
+  const cleanTitle = firstLine.replace(/\\/g, '').trim() || data.filename.replace('.md', '').replace('_', ' ');
+  
+  return {
+    id: data.filename,
+    title: cleanTitle,
+    category: 'Инструкции',
+    content: data.content,
+    lastUpdated: '2026-02-20',
+    updatedBy: 'System Admin',
+    views: 0,
+    status: 'published'
+  };
+}
+
+export async function fetchArticleSummary(
+  id: string, 
+  query?: string, 
+  onChunk?: (chunk: string) => void
+): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/articles/${id}/summary`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query })
+  });
+  
+  if (!response.ok) {
+    throw new Error('Failed to fetch article summary');
+  }
+  
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error('ReadableStream not supported');
+  
+  const decoder = new TextDecoder();
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    
+    const chunk = decoder.decode(value, { stream: true });
+    if (onChunk) onChunk(chunk);
+  }
+}
+
+export async function askAI(query: string): Promise<AIAnswer> {
+  const response = await fetch(`${API_BASE_URL}/ask`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query })
+  });
+  
+  if (!response.ok) {
+    throw new Error('AI Request failed');
+  }
+  
+  const data = await response.json();
+  if (!data || !data.answer) {
+    throw new Error('Invalid AI response format');
+  }
+  
+  return data;
+}

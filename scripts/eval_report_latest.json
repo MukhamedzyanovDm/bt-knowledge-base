@@ -1,0 +1,24 @@
+{
+  "timestamp": "2026-03-03 10:56:08",
+  "accuracy": 56.5,
+  "results": [
+    {
+      "id": 1,
+      "query": "создать новый ппв",
+      "score": 60.0,
+      "time": 14.22,
+      "source_ok": true,
+      "keywords_found": "0/6",
+      "steps_found": 13
+    },
+    {
+      "id": 2,
+      "query": "создать новый шц",
+      "score": 53.0,
+      "time": 9.29,
+      "source_ok": true,
+      "keywords_found": "1/5",
+      "steps_found": 7
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+fastapi
+uvicorn
+requests
+python-multipart
+chromadb
+sentence-transformers
+langchain
+langchain-community
+langchain-huggingface
+langchain-ollama
+pypdf
+python-docx
+markdown-it-py
+pydantic
+python-dotenv
+mammoth

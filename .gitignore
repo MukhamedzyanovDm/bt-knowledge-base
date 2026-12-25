@@ -1,0 +1,34 @@
+# Зависимости и сборка
+node_modules/
+dist/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Логи
+*_log.txt
+*.log
+
+# Локальные настройки и служебное
+.env
+.DS_Store
+.impeccable/
+
+# Векторная база (бинарная, меняется при каждой загрузке)
+vector_db/chroma/
+vector_db/chroma_backup_*/
+backend/vector_db/
+
+# Ручные бэкапы (заменяются историей git)
+back-up/
+autobackup/
+
+# Внутренний контент BlackTyres: не публикуем в открытом репозитории
+docs/raw/
+docs/processed/INF_*.md
+!docs/processed/INF_Демо_*.md
+assets/images/
+
+# Рабочие материалы для подбора направления (остаются локально)
+design-directions.html

@@ -1,0 +1,509 @@
+import os
+import shutil
+import re
+from typing import List, Optional
+from fastapi import FastAPI, HTTPException, UploadFile, File
+from fastapi.responses import StreamingResponse
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+from langchain_community.vectorstores import Chroma
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_ollama import ChatOllama
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.documents import Document
+from langchain_text_splitters import MarkdownHeaderTextSplitter, RecursiveCharacterTextSplitter
+import mammoth
+
+# Configuration
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+PARENT_DIR = os.path.dirname(BASE_DIR)
+
+DB_DIR = os.path.join(PARENT_DIR, "vector_db", "chroma")
+COLLECTION_NAME = "kb_blacktyres"
+EMBEDDING_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+LLM_MODEL = "llama3.1:8b"
+PROCESSED_DOCS_DIR = os.path.join(PARENT_DIR, "docs", "processed")
+RAW_DOCS_DIR = os.path.join(PARENT_DIR, "docs", "raw")
+IMAGES_DIR = os.path.join(PARENT_DIR, "assets", "images")
+
+app = FastAPI(title="BlackTyres Knowledge Base API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Mount the assets directory to serve images
+app.mount("/assets", StaticFiles(directory=os.path.join(PARENT_DIR, "assets")), name="assets")
+
+embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
+llm = ChatOllama(model=LLM_MODEL, temperature=0)
+
+vectorstore = Chroma(
+    persist_directory=DB_DIR,
+    embedding_function=embeddings,
+    collection_name=COLLECTION_NAME
+)
+
+class SearchResult(BaseModel):
+    content: str
+    metadata: dict
+    score: float
+
+class QueryRequest(BaseModel):
+    query: str
+    k: int = 10
+
+class SummaryRequest(BaseModel):
+    query: Optional[str] = None
+
+class AskResponse(BaseModel):
+    answer: str
+    sources: List[str]
+
+# Helper function for indexing a single file
+def index_single_article(filename: str, content: str):
+    headers_to_split_on = [
+        ("#", "Header 1"),
+        ("##", "Header 2"),
+        ("###", "Header 3"),
+    ]
+    markdown_splitter = MarkdownHeaderTextSplitter(headers_to_split_on=headers_to_split_on)
+    text_splitter = RecursiveCharacterTextSplitter(chunk_size=1500, chunk_overlap=150)
+    
+    segments = markdown_splitter.split_text(content)
+    file_chunks = text_splitter.split_documents(segments)
+    
+    for i, chunk in enumerate(file_chunks):
+        chunk.metadata["filename"] = filename
+        chunk.metadata["chunk_index"] = i
+        
+    # Удаляем старые чанки этого файла перед добавлением новых
+    try:
+        vectorstore.delete(where={"filename": {"$eq": filename}})
+    except Exception:
+        pass # If file was not indexed before
+        
+    vectorstore.add_documents(file_chunks)
+    print(f"Indexed {len(file_chunks)} chunks for {filename}")
+
+@app.post("/upload-docx")
+async def upload_docx(file: UploadFile = File(...), category: str = "INF"):
+    if not file.filename.endswith(".docx"):
+        raise HTTPException(status_code=400, detail="Only .docx files are supported")
+    
+    # Valid categories
+    if category not in ["INF", "REG", "DOC", "PRK"]:
+        category = "INF"
+    
+    # 1. Сохранение сырого файла
+    os.makedirs(RAW_DOCS_DIR, exist_ok=True)
+    raw_path = os.path.join(RAW_DOCS_DIR, file.filename)
+    with open(raw_path, "wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+    
+    # 2. Подготовка путей для конвертации
+    file_base_name = file.filename.replace(".docx", "")
+    # Санитизация имени для папки с картинками
+    manual_type_safe = re.sub(r'[^\w\s-]', '', file_base_name).strip().lower().replace(" ", "_")
+    
+    output_filename = f"{category}_{manual_type_safe}.md"
+    output_md_path = os.path.join(PROCESSED_DOCS_DIR, output_filename)
+    image_dir = os.path.join(IMAGES_DIR, manual_type_safe)
+    
+    # 3. Конвертация (Логика из docx_to_md.py)
+    try:
+        os.makedirs(image_dir, exist_ok=True)
+        image_counter = 0
+        
+        def convert_image(image):
+            nonlocal image_counter
+            image_counter += 1
+            
+            # Determine extension
+            content_type = image.content_type
+            extension = "png"
+            if content_type == "image/jpeg": extension = "jpg"
+            elif content_type == "image/png": extension = "png"
+            elif content_type == "image/gif": extension = "gif"
+            
+            img_filename = f"{manual_type_safe}_{image_counter:03d}.{extension}"
+            img_path = os.path.join(image_dir, img_filename)
+            
+            with image.open() as image_bytes:
+                with open(img_path, "wb") as f:
+                    f.write(image_bytes.read())
+            return {"src": f"../../assets/images/{manual_type_safe}/{img_filename}"}
+
+        with open(raw_path, "rb") as docx_file:
+            result = mammoth.convert_to_markdown(
+                docx_file, 
+                convert_image=mammoth.images.img_element(convert_image)
+            )
+            markdown = result.value
+            
+            # Post-processing
+            markdown = markdown.replace("\\.", ".").replace("\\(", "(").replace("\\)", ")")
+            markdown = markdown.replace("\\_", "_").replace("\\-", "-").replace("\\+", "+").replace("\\!", "!")
+            markdown = re.sub(r'!\[[a-zA-Z]:\\.*?\]', '![]', markdown)
+            
+            # Header fixes
+            lines = markdown.split("\n")
+            processed_lines = []
+            for line in lines:
+                clean_line = line.strip()
+                header_match = re.search(r'<a id="(.*?)"></a>(.*)', clean_line)
+                
+                if header_match:
+                    anchor_id = header_match.group(1)
+                    title_text = header_match.group(2).strip()
+                    
+                    if not clean_line.startswith("#"):
+                        title_text = re.sub(r'^\d+\.\s*', '', title_text)
+                        if not title_text:
+                            title_text = re.sub(r'([A-Z])', r' \1', anchor_id).strip()
+                        processed_lines.append(f"<a id=\"{anchor_id}\"></a>\n## {title_text}")
+                    else:
+                        processed_lines.append(line)
+                else:
+                    processed_lines.append(line)
+            
+            final_markdown = "\n".join(processed_lines)
+            
+            os.makedirs(os.path.dirname(output_md_path), exist_ok=True)
+            with open(output_md_path, "w", encoding="utf-8") as md_file:
+                md_file.write(final_markdown)
+        
+        # 4. Индексация
+        index_single_article(output_filename, final_markdown)
+        
+        return {
+            "status": "success", 
+            "filename": output_filename, 
+            "images_extracted": image_counter
+        }
+        
+    except Exception as e:
+        print(f"Error processing upload: {e}")
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.delete("/articles/{filename}")
+async def delete_article(filename: str):
+    if ".." in filename or filename.startswith("/"):
+        raise HTTPException(status_code=400, detail="Invalid filename")
+    
+    file_path = os.path.join(PROCESSED_DOCS_DIR, filename)
+    
+    try:
+        # 1. Удаление файла
+        if os.path.exists(file_path):
+            os.remove(file_path)
+        
+        # 2. Удаление из векторной базы
+        vectorstore.delete(where={"filename": {"$eq": filename}})
+        
+        print(f"Deleted article and vectors for: {filename}")
+        return {"status": "success", "message": f"Article {filename} deleted"}
+        
+    except Exception as e:
+        print(f"Error deleting article: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/health")
+async def health_check():
+    return {"status": "healthy", "version": "4.1.0", "vector_store": COLLECTION_NAME, "llm": LLM_MODEL}
+
+@app.get("/list-articles")
+async def list_articles():
+    try:
+        if not os.path.exists(PROCESSED_DOCS_DIR):
+            return []
+        files = [f for f in os.listdir(PROCESSED_DOCS_DIR) if f.endswith(".md")]
+        articles = []
+        for f in files:
+            file_path = os.path.join(PROCESSED_DOCS_DIR, f)
+            
+            # Определение категории по префиксу
+            if f.startswith("INF_"):
+                category = "Инструкции"
+                display_name = f[4:] 
+            elif f.startswith("REG_"):
+                category = "Регламенты"
+                display_name = f[4:]
+            elif f.startswith("DOC_"):
+                category = "Документы"
+                display_name = f[4:]
+            else:
+                category = "Инструкции"
+                display_name = f
+
+            title = display_name.replace(".md", "").replace("_", " ").title()
+            
+            try:
+                with open(file_path, "r", encoding="utf-8") as file:
+                    first_line = file.readline().strip()
+                    if first_line:
+                        title = first_line.lstrip('# ').replace('\\.', '.')
+            except Exception:
+                pass
+
+            articles.append({
+                "id": f,
+                "title": title,
+                "category": category,
+                "lastUpdated": "2026-02-27",
+                "views": 0,
+                "status": "published"
+            })
+        return articles
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/articles/{filename}")
+async def get_article(filename: str):
+    if ".." in filename or filename.startswith("/"):
+        raise HTTPException(status_code=400, detail="Invalid filename")
+    
+    file_path = os.path.join(PROCESSED_DOCS_DIR, filename)
+    if not os.path.exists(file_path):
+        raise HTTPException(status_code=404, detail="Article not found")
+    
+    try:
+        with open(file_path, "r", encoding="utf-8") as f:
+            content = f.read()
+        return {"filename": filename, "content": content}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/articles/{filename}/summary")
+async def get_article_summary(filename: str, request: SummaryRequest):
+    if ".." in filename or filename.startswith("/"):
+        raise HTTPException(status_code=400, detail="Invalid filename")
+    
+    file_path = os.path.join(PROCESSED_DOCS_DIR, filename)
+    if not os.path.exists(file_path):
+        raise HTTPException(status_code=404, detail="Article not found")
+    
+    try:
+        with open(file_path, "r", encoding="utf-8") as f:
+            content = f.read()
+            
+        # Промпт для режима "Ответ на вопрос"
+        query_prompt_text = """
+Ты — ИИ-эксперт базы знаний BlackTyres. Пользователь задал вопрос к этой статье.
+Твоя задача — дать прямой и краткий ответ (2-4 предложения) именно на этот вопрос, основываясь ТОЛЬКО на тексте статьи.
+
+ПРАВИЛА:
+1. Начни ответ с фразы: "✨ AI Ответ на ваш вопрос:"
+2. Если в статье нет ответа на этот конкретный вопрос, кратко напиши: "В этой статье нет прямой информации по вашему вопросу, но вот основные моменты:" и перечисли 3 ключевых факта.
+3. Очищай текст от ссылок и Markdown-якорей. Расшифровывай ШЦ/ППВ.
+
+КОНТЕКСТ СТАТЬИ:
+{context}
+
+ВОПРОС ПОЛЬЗОВАТЕЛЯ:
+{query}
+"""
+
+        # Промпт для режима "Ключевые советы" (когда вопроса нет)
+        general_prompt_text = """
+Ты — старший эксперт базы знаний BlackTyres. Твоя задача — дать краткие, практические советы коллеге, который открыл эту инструкцию.
+Не перечисляй шаги алгоритма, а подсвети ТОЛЬКО САМОЕ ВАЖНОЕ: с чего начать, где нельзя ошибиться и какой финальный штрих необходим.
+
+ПРАВИЛА ОПЫТНОГО НАСТАВНИКА:
+1. ПРАВИЛА ЯЗЫКА: Используй только общеупотребительные русские слова из словарей. СТРОГО ЗАПРЕЩЕНО выдумывать новые глаголы (никаких "обогатьте", "нужностей" и т.д.). Используй простые формы: заполните, проверьте, отправьте.
+2. Пиши ЖИВЫМ человеческим языком. Избегай канцеляризмов (никаких "процедур реализации" и т.д.).
+3. СТРОГО ЗАПРЕЩЕНО: писать "в тексте не указано", "предполагается", "информации нет". Если факта нет — не упоминай его.
+4. Используй структуру (4-5 пунктов макс):
+   - 💡 **С чего начать:** (первый ключевой шаг)
+   - ⚠️ **Критически важно:** (главный "подводный камень")
+   - 🤝 **Взаимодействие:** (если нужно участие IT, дизайнеров или других отделов)
+   - 🚀 **Финал:** (что проверить в самом конце)
+5. Расшифровывай ШЦ/ППВ. Очищай текст от ссылок и якорей.
+6. Начни ответ с: "✨ AI Самое главное в этой инструкции:"
+
+КОНТЕКСТ СТАТЬИ:
+{context}
+"""
+
+        summary_llm = ChatOllama(model=LLM_MODEL, temperature=0.1)
+        
+        if request.query and len(request.query.strip()) > 0:
+            prompt = ChatPromptTemplate.from_template(query_prompt_text)
+            chain = prompt | summary_llm
+            result_stream = chain.astream({"context": content[:30000], "query": request.query})
+        else:
+            prompt = ChatPromptTemplate.from_template(general_prompt_text)
+            chain = prompt | summary_llm
+            result_stream = chain.astream({"context": content[:30000]})
+        
+        # STREAMING GENERATOR
+        async def generate_summary():
+            async for chunk in result_stream:
+                content_chunk = chunk.content if hasattr(chunk, 'content') else str(chunk)
+                if content_chunk:
+                    yield content_chunk
+
+        return StreamingResponse(generate_summary(), media_type="text/plain")
+        
+    except Exception as e:
+        print(f"Error generating summary: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/ask", response_model=AskResponse)
+async def ask_llm(request: QueryRequest):
+    try:
+        query_lower = request.query.lower()
+        # Remove small/common words for title matching
+        stop_words_list = ["как", "сделать", "добавить", "создать", "инструкция", "помощь"]
+        query_words = [w for w in query_lower.split() if len(w) >= 3 and w not in stop_words_list]
+        
+        print(f"Query received: {request.query}")
+        print(f"Significant words for title search: {query_words}")
+        
+        # 1. Поиск приоритетных файлов по названию (STEM-LIKE)
+        all_files = [f for f in os.listdir(PROCESSED_DOCS_DIR) if f.endswith(".md")]
+        priority_files = {} # filename -> bonus_weight
+        
+        for fname in all_files:
+            fname_clean = fname.lower().replace(".md", "").replace("-", " ").replace("_", " ")
+            match_count = 0
+            for word in query_words:
+                # Stem-like matching: check if word starts with or contains
+                if word in fname_clean or any(word[:4] in part for part in fname_clean.split()):
+                    match_count += 1
+            
+            if match_count > 0:
+                # NON-LINEAR BONUS: 1 match = 50, 2 matches = 150, 3 matches = 300
+                bonus = (match_count ** 2) * 40 + 10
+                priority_files[fname] = bonus
+        
+        # 2. Векторный поиск
+        docs = vectorstore.similarity_search(request.query, k=15)
+        
+        # 3. Анализ релевантности и конфликтов
+        file_stats = {}
+        for d in docs:
+            fname = d.metadata.get("filename")
+            bonus = priority_files.get(fname, 0)
+            # Weight = count of relevant chunks + large bonus for title matches
+            file_stats[fname] = file_stats.get(fname, 0) + 1 + bonus
+        
+        sorted_files = sorted(file_stats.keys(), key=lambda x: file_stats[x], reverse=True)
+        
+        # ЛОГИРОВАНИЕ ДЛЯ ОТЛАДКИ
+        print("--- DEBUG WEIGHTS ---")
+        for f in sorted_files[:5]:
+            print(f"File: {f}, Weight: {file_stats[f]}")
+
+        is_ambiguous = False
+        primary_files = sorted_files[:1]
+
+        if len(sorted_files) > 1:
+            weight1 = file_stats[sorted_files[0]]
+            weight2 = file_stats[sorted_files[1]]
+            # Tightened threshold: 0.9 (was 0.8)
+            if weight2 > weight1 * 0.9: 
+                is_ambiguous = True
+                primary_files = sorted_files[:3] 
+        
+        print(f"Is Ambiguous: {is_ambiguous}, Primary Files: {primary_files}")
+
+        # 4. Сбор контекста
+        context_parts = []
+        sources = []
+        for filename in primary_files:
+            # 4.1. Всегда берем начало файла (chunk 0) как ОСНОВНУЮ СТРУКТУРУ
+            res = vectorstore.get(where={
+                "$and": [
+                    {"filename": {"$eq": filename}},
+                    {"chunk_index": {"$eq": 0}}
+                ]
+            })
+            if res and res["documents"]:
+                context_parts.append(f"### ОСНОВНОЙ ПЛАН (АЛГОРИТМ) ИЗ {filename}:\n{res['documents'][0]}")
+            
+            # 4.2. Добавляем детальные куски из векторного поиска
+            if not is_ambiguous:
+                leader_chunks = [d for d in docs if d.metadata.get("filename") == filename]
+                # Берем только топ-5 деталей, чтобы не перегружать модель
+                details_text = "\n\n".join([d.page_content for d in leader_chunks[:5]])
+                if details_text:
+                    context_parts.append(f"### ДЕТАЛЬНЫЕ ИНСТРУКЦИИ К ЭТАПАМ:\n{details_text}")
+            
+            sources.append(filename)
+
+        context = "\n\n".join(context_parts)
+        sources = list(set(sources))
+
+        # 5. Промпты
+        # СЛОВАРЬ (для расшифровки): ШЦ = Шинный центр, ППВ = Партнерский пункт выдачи
+        if is_ambiguous:
+            prompt_text = """
+Ты — ИИ-ассистент базы знаний BlackTyres. По запросу найдено несколько тем.
+Перечисли их кратко, чтобы пользователь уточнил выбор.
+
+СЛОВАРЬ РАСШИФРОВКИ:
+- ШЦ = Шинный центр
+- ППВ = Партнерский пункт выдачи
+
+ПРАВИЛА:
+- Используй только смысловые названия тем. При наличии ШЦ/ППВ расшифровывай их (например, "Новый Шинный центр").
+- Без названий файлов, расширений (.md) или ссылок.
+- Формат: "Найдено несколько вариантов. Уточните, что вас интересует:\n- Тема 1\n- Тема 2"
+
+КОНТЕКСТ:
+{context}
+
+ВОПРОС:
+{question}
+"""
+        else:
+            prompt_text = """
+Ты — ИИ-ассистент базы знаний BlackTyres. Твоя цель — выдать ПЛАН (алгоритм) действий.
+
+СЛОВАРЬ РАСШИФРОВКИ:
+- ШЦ = Шинный центр
+- ППВ = Партнерский пункт выдачи
+
+ПРАВИЛА:
+1. Начни ответ с одной короткой вводной фразы: "Вы ищете инструкцию как [ПОЛНОЕ название темы из контекста, расшифруй ШЦ/ППВ]. Вот что нужно сделать:"
+2. Если в контексте в разделе "### ОСНОВНОЙ ПЛАН (АЛГОРИТМ)" есть список пунктов, твой ответ ДОЛЖЕН состоять именно из этих этапов.
+3. Используй ОРИГИНАЛЬНЫЕ названия этапов (например, "Заведение ППВ в 1С"). 
+4. ОЧИЩАЙ названия этапов от любых ссылок и форматирования Markdown (никаких скобок [] и якорей #). Ответ должен быть обычным текстом.
+5. Если пользователь спросил общую инструкцию ("как создать новый..."), выдай полный список из алгоритма.
+6. Детали из раздела "ДЕТАЛЬНЫЕ ИНСТРУКЦИИ" добавляй только если они критически важны, и делай это ОЧЕНЬ кратко внутри пунктов.
+7. Список этапов должен начинаться сразу после вводной фразы, с №1. Один пункт — одна строка.
+8. НИКАКИХ приветствий ("Здравствуйте") или упоминаний источников в тексте.
+
+КОНТЕКСТ:
+{context}
+
+ВОПРОС:
+{question}
+"""
+
+        prompt = ChatPromptTemplate.from_template(prompt_text)
+        chain = prompt | llm
+        result = chain.invoke({"context": context, "question": request.query})
+        answer = result.content if hasattr(result, 'content') else str(result)
+        
+        # ЛОГИРОВАНИЕ ОТВЕТА
+        print(f"AI Answer Generated:\n{answer}\n{'-'*40}")
+        
+        return AskResponse(answer=answer.strip(), sources=sources)
+    except Exception as e:
+        print(f"Error in /ask: {e}")
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=str(e))
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)
