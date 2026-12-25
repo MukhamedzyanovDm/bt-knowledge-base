@@ -241,3 +241,22 @@
   border-color: var(--tertiary);
   box-shadow: 0 0 0 3px rgba(255, 147, 0, 0.3);
 }
+
+/* Визуальный редактор статьи (Tiptap) */
+.tiptap-editor .ProseMirror {
+  outline: none;
+  min-height: 480px;
+}
+.tiptap-editor .ProseMirror img {
+  max-width: 85%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.tiptap-editor .ProseMirror img.ProseMirror-selectednode {
+  outline: 2px solid var(--tertiary);
+  outline-offset: 2px;
+}
+.tiptap-editor .ProseMirror a {
+  cursor: text;
+}
