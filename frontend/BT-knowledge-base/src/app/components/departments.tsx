@@ -21,9 +21,9 @@ export function Departments() {
             {DEPARTMENTS.map((department) => (
               <section
                 key={department.slug}
-                className="bg-card border border-border rounded-[8px] p-5 sm:p-6 flex flex-col"
+                className="bg-card border border-border rounded-[8px] p-5 sm:p-6 flex flex-col transition-[border-color,box-shadow] duration-150 hover:border-tertiary hover:shadow-[0_0_0_3px_rgba(255,147,0,0.3)] focus-within:border-tertiary focus-within:shadow-[0_0_0_3px_rgba(255,147,0,0.3)]"
               >
-                <h2 className="text-[18px] font-semibold leading-tight tracking-[-0.01em] text-foreground text-balance">
+                <h2 className="min-h-[2.4em] text-[18px] font-semibold leading-[1.2] tracking-[-0.01em] text-foreground text-balance">
                   {department.name}
                 </h2>
 
