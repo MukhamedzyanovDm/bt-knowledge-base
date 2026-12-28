@@ -4,17 +4,18 @@ import { Plus, MagnifyingGlass, ArrowLeft } from '@phosphor-icons/react';
 import { ArticleListItem, AIAnswer } from '../../types';
 import { fetchArticles } from '../../api/client';
 import { PageHeader } from '../ui/page-header';
-import { getDepartmentBySlug, getDocTypeByKey } from '../../data/departments';
+import { getDepartmentBySlug, getDocTypeByKey, getDepartmentNameLines } from '../../data/departments';
 import { useAuth } from '../../auth';
 import { AIChatSection } from './AIChatSection';
 import { ArticleCard } from './ArticleCard';
 import { UploadDialog } from './UploadDialog';
 
-const categories = ['Все', 'Инструкции', 'Регламенты', 'Документы', 'Приказы', 'Прочие'];
+const categories = ['Все', 'Инструкции', 'Регламенты', 'Документы', 'Приказы'];
 
 export function ArticlesList() {
   const [searchParams] = useSearchParams();
-  const department = getDepartmentBySlug(searchParams.get('department'));
+  // Вкладка «Документы» без параметра открывает материалы отдела контента — единственного, у которого они есть
+  const department = getDepartmentBySlug(searchParams.get('department')) || getDepartmentBySlug('content');
   const docType = getDocTypeByKey(searchParams.get('type'));
 
   const [articles, setArticles] = useState<ArticleListItem[]>([]);
@@ -98,10 +99,10 @@ export function ArticlesList() {
   return (
     <div className="h-full flex flex-col bg-background">
       <PageHeader
-        title={department ? department.name : 'База знаний'}
+        title={department ? getDepartmentNameLines(department.name).join(' ') : 'Документы'}
         subtitle={
           department
-            ? `${docType ? docType.label : 'Все документы'} · ${activeCategoryCount} ${activeCategoryCount === 1 ? 'документ' : 'документов'}`
+            ? `${docType ? `${docType.label} · ` : ''}${activeCategoryCount} ${activeCategoryCount === 1 ? 'документ' : 'документов'}`
             : `Каталог · ${activeCategoryCount} ${activeCategoryCount === 1 ? 'документ' : 'документов'}`
         }
         backLink={department ? { label: 'Все отделы', to: '/' } : undefined}
@@ -173,7 +174,7 @@ export function ArticlesList() {
                       {docType ? `Пока нет документов раздела «${docType.label}»` : 'Пока нет документов'}
                     </h3>
                     <p className="text-[14px] text-bronze mt-2 max-w-[420px]">
-                      В отделе «{department.name}» ещё нет загруженных материалов. Загляните позже или откройте другой отдел.
+                      В отделе «{getDepartmentNameLines(department.name).join(' ')}» ещё нет загруженных материалов. Загляните позже или откройте другой отдел.
                     </p>
                     <Link to="/" className="btn-secondary mt-6">
                       <ArrowLeft weight="bold" className="w-3.5 h-3.5" aria-hidden="true" />

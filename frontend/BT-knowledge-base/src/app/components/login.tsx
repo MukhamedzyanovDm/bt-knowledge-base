@@ -52,8 +52,8 @@ export function Login() {
       <main className="flex-1 flex items-center justify-center px-6 py-14">
         <div className="w-full max-w-[380px]">
           <div className="lg:hidden mb-10">
-            <div className="font-display font-bold text-[17px] leading-none text-foreground">BlackTyres</div>
-            <div className="label-caps text-[11px] text-bronze mt-2">База знаний</div>
+            <div className="font-display font-bold text-[19px] leading-none text-foreground">BlackTyres</div>
+            <div className="font-display text-[14px] font-normal leading-none text-bronze mt-0.5">База знаний</div>
           </div>
 
           <h2 className="text-[32px] font-bold tracking-[-0.02em] leading-tight text-foreground">Вход</h2>

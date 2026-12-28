@@ -40,6 +40,13 @@ export function getDepartmentBySlug(slug?: string | null) {
   return DEPARTMENTS.find(d => d.slug === slug) || null;
 }
 
+/** Разбивает составное название с дефисом на строки без дефиса: «Контрольно» / «ревизионный отдел» */
+export function getDepartmentNameLines(name: string): string[] {
+  const hyphenIndex = name.search(/[-‑]/);
+  if (hyphenIndex <= 0) return [name];
+  return [name.slice(0, hyphenIndex), name.slice(hyphenIndex + 1).trimStart()];
+}
+
 export function getDocTypeByKey(key?: string | null) {
   if (!key) return null;
   return DOC_TYPES.find(t => t.key === key) || null;

@@ -41,7 +41,7 @@ export function PageHeader({
         {backLink && (
           <Link
             to={backLink.to}
-            className="inline-flex items-center gap-2 label-caps text-[11px] text-bronze hover:text-foreground transition-colors mb-6"
+            className="link-back mb-6"
           >
             <ArrowLeft weight="bold" className="w-3.5 h-3.5" aria-hidden="true" />
             {backLink.label}
@@ -49,12 +49,12 @@ export function PageHeader({
         )}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            {subtitle && (
-              <div className="label-caps text-[11px] text-bronze mb-3">{subtitle}</div>
-            )}
             <h1 className="text-[28px] sm:text-[32px] font-bold tracking-[-0.02em] leading-[1.05] text-foreground">
               {title}
             </h1>
+            {subtitle && (
+              <p className="text-[14.5px] text-bronze mt-2.5 leading-snug">{subtitle}</p>
+            )}
           </div>
 
           {action && (

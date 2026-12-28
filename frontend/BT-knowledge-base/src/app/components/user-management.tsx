@@ -135,7 +135,7 @@ function UsersContent() {
 
       {/* Tabs by role */}
       <div className="px-4 sm:px-8 lg:px-12 border-b border-border flex-shrink-0">
-        <div className="max-w-5xl flex gap-6 sm:gap-8 overflow-x-auto">
+        <div className="max-w-5xl flex gap-6 sm:gap-8 overflow-x-auto overflow-y-hidden">
           {tabs.map((tab) => {
             const active = roleFilter === tab.key;
             return (
@@ -152,7 +152,7 @@ function UsersContent() {
                   {countByRole[tab.key] ?? 0}
                 </span>
                 {active && (
-                  <span className="absolute left-0 right-0 -bottom-px h-[2px] bg-tertiary" aria-hidden="true" />
+                  <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-tertiary" aria-hidden="true" />
                 )}
               </button>
             );
@@ -318,7 +318,7 @@ function UsersContent() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-1">
+            <div className="btn-pair ml-auto pt-1">
               <button type="button" onClick={() => setIsInviteOpen(false)} className="btn-secondary">
                 Отмена
               </button>

@@ -116,7 +116,7 @@ export function ArticleImprove() {
         <div className="max-w-[880px] mx-auto">
           <Link
             to={`/articles/${id}`}
-            className="inline-flex items-center gap-2 label-caps text-[11px] text-bronze hover:text-foreground transition-colors"
+            className="link-back"
           >
             <ArrowLeft weight="bold" className="w-3.5 h-3.5" aria-hidden="true" />
             Назад к статье

@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
-import { Trash, Warning, CircleNotch } from '@phosphor-icons/react';
+import { Link, useNavigate } from 'react-router';
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
+import { Trash, Warning, CircleNotch, DotsThreeVertical, PencilSimple } from '@phosphor-icons/react';
 import { ArticleListItem } from '../../types';
 import { useAuth } from '../../auth';
 import {
@@ -23,6 +24,7 @@ interface ArticleCardProps {
 }
 
 export function ArticleCard({ article, onRefresh, searchQuery }: ArticleCardProps) {
+  const navigate = useNavigate();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const { can } = useAuth();
@@ -50,18 +52,12 @@ export function ArticleCard({ article, onRefresh, searchQuery }: ArticleCardProp
     }
   };
 
-  const openDeleteDialog = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDeleteDialogOpen(true);
-  };
-
   return (
     <>
       <div className="relative group border-b border-border">
         <Link
           to={`/articles/${article.id}${searchQuery?.trim() ? `?q=${encodeURIComponent(searchQuery.trim())}` : ''}`}
-          className="flex flex-wrap sm:flex-nowrap items-baseline gap-x-6 gap-y-1.5 py-5 px-4 -mx-4 pr-12 hover:bg-card transition-colors"
+          className="flex flex-wrap sm:flex-nowrap items-center gap-x-6 gap-y-1.5 py-5 px-4 -mx-4 pr-14 hover:bg-card transition-colors"
         >
           <h3 className="flex-1 min-w-0 text-[17px] font-medium leading-snug tracking-[-0.01em] text-foreground group-hover:text-tertiary-text transition-colors">
             {article.title}
@@ -78,15 +74,35 @@ export function ArticleCard({ article, onRefresh, searchQuery }: ArticleCardProp
         </Link>
 
         {canEdit && (
-          <button
-            type="button"
-            onClick={openDeleteDialog}
-            title="Удалить статью"
-            aria-label={`Удалить статью «${article.title}»`}
-            className="absolute right-0 top-1/2 -translate-y-1/2 p-2 rounded-sm text-bronze opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 hover:text-destructive hover:bg-background transition-all"
-          >
-            <Trash weight="bold" className="w-[15px] h-[15px]" aria-hidden="true" />
-          </button>
+          <DropdownMenu.Root modal={false}>
+            <DropdownMenu.Trigger asChild>
+              <button
+                type="button"
+                aria-label={`Действия со статьёй «${article.title}»`}
+                className="absolute right-0 top-1/2 -translate-y-1/2 p-2 rounded-sm text-bronze hover:text-foreground hover:bg-secondary focus-visible:text-foreground focus-visible:bg-secondary transition-colors"
+              >
+                <DotsThreeVertical weight="bold" className="w-[17px] h-[17px]" aria-hidden="true" />
+              </button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content align="end" sideOffset={4} collisionPadding={8} className="row-menu-content">
+                <DropdownMenu.Item
+                  className="row-menu-item"
+                  onSelect={() => navigate(`/articles/${article.id}/edit`)}
+                >
+                  <PencilSimple weight="bold" className="row-menu-icon" aria-hidden="true" />
+                  Редактировать
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  className="row-menu-item row-menu-item--danger"
+                  onSelect={() => setIsDeleteDialogOpen(true)}
+                >
+                  <Trash weight="bold" className="row-menu-icon" aria-hidden="true" />
+                  Удалить
+                </DropdownMenu.Item>
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
         )}
       </div>
 

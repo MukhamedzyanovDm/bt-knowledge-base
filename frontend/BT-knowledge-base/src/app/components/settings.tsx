@@ -454,7 +454,7 @@ function SettingsContent() {
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-3 pt-1">
+            <div className="btn-pair ml-auto pt-1">
               <button type="button" onClick={() => setIsAddOpen(false)} className="btn-secondary">
                 Отмена
               </button>

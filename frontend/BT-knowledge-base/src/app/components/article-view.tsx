@@ -86,13 +86,13 @@ export function ArticleView() {
           <div className="flex items-center justify-between gap-4">
             <Link
               to="/docs"
-              className="inline-flex items-center gap-2 label-caps text-[11px] text-bronze hover:text-foreground transition-colors"
+              className="link-back"
             >
               <ArrowLeft weight="bold" className="w-3.5 h-3.5" aria-hidden="true" />
               Назад к списку
             </Link>
             {canEdit && (
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="btn-pair">
                 <Link to={`/articles/${id}/edit`} className="btn-secondary">
                   <PencilSimple weight="bold" className="w-3.5 h-3.5" aria-hidden="true" />
                   Редактировать

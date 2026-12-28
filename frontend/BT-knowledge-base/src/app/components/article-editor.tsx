@@ -344,7 +344,7 @@ function EditorForm({ id, initialBody, anchors }: EditorFormProps) {
           <div className="min-w-0">
             <Link
               to={`/articles/${id}`}
-              className="inline-flex items-center gap-2 label-caps text-[11px] text-bronze hover:text-foreground transition-colors"
+              className="link-back"
             >
               <ArrowLeft weight="bold" className="w-3.5 h-3.5" aria-hidden="true" />
               Назад к статье
@@ -368,7 +368,7 @@ function EditorForm({ id, initialBody, anchors }: EditorFormProps) {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="btn-pair">
             <Link to={`/articles/${id}`} className="btn-secondary">
               Отмена
             </Link>

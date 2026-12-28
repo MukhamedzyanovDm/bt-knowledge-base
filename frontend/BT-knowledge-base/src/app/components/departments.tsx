@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { DEPARTMENTS, DOC_TYPES } from '../data/departments';
+import { DEPARTMENTS, DOC_TYPES, getDepartmentNameLines } from '../data/departments';
 
 export function Departments() {
   return (
@@ -29,7 +29,11 @@ export function Departments() {
                   <span className="w-8 h-8 mt-[-3px] shrink-0 rounded-[6px] bg-background border border-border flex items-center justify-center text-bronze">
                     <Icon weight="bold" className="w-[17px] h-[17px]" aria-hidden="true" />
                   </span>
-                  <span className="min-w-0 break-words hyphens-auto pt-[3px]">{department.name}</span>
+                  <span className="min-w-0 break-words pt-[3px]">
+                    {getDepartmentNameLines(department.name).map((line, i) => (
+                      <span key={i} className="block">{line}</span>
+                    ))}
+                  </span>
                 </h2>
 
                 <ul className="mt-5 pt-3 border-t border-border flex flex-col">
