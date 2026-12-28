@@ -102,7 +102,7 @@ export function ArticlesList() {
         title={department ? getDepartmentNameLines(department.name).join(' ') : 'Документы'}
         subtitle={
           department
-            ? `${docType ? `${docType.label} · ` : ''}${activeCategoryCount} ${activeCategoryCount === 1 ? 'документ' : 'документов'}`
+            ? `${activeCategoryCount} ${activeCategoryCount === 1 ? 'документ' : 'документов'}`
             : `Каталог · ${activeCategoryCount} ${activeCategoryCount === 1 ? 'документ' : 'документов'}`
         }
         backLink={department ? { label: 'Все отделы', to: '/' } : undefined}

@@ -169,7 +169,7 @@ export function Dashboard() {
                 <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <StatCard
                     label="Документы"
-                    value={stats.articles.total}
+                    value={stats.articles.total.toLocaleString('ru-RU')}
                     hint={
                       Object.entries(stats.articles.byCategory)
                         .map(([cat, n]) => `${cat}: ${n}`)
@@ -179,8 +179,8 @@ export function Dashboard() {
                   />
                   <StatCard
                     label="Фрагменты индекса"
-                    value={stats.index.totalChunks}
-                    hint={`Проиндексировано документов: ${stats.index.indexedFiles} из ${stats.articles.total}`}
+                    value={stats.index.totalChunks.toLocaleString('ru-RU')}
+                    hint={`Проиндексировано документов: ${stats.index.indexedFiles.toLocaleString('ru-RU')} из ${stats.articles.total.toLocaleString('ru-RU')}`}
                     icon={Stack}
                   />
                   <StatCard
@@ -268,13 +268,13 @@ export function Dashboard() {
                       />
                       <StatusRow
                         label="Не проиндексировано"
-                        value={`${stats.index.unindexedFiles} из ${stats.articles.total}`}
+                        value={`${stats.index.unindexedFiles} из ${stats.articles.total.toLocaleString('ru-RU')}`}
                         tone={stats.index.unindexedFiles > 0 ? 'warn' : 'good'}
                         hint="документы есть в каталоге, но без фрагментов в Chroma"
                       />
                       <StatusRow
                         label="Устаревшие фрагменты"
-                        value={String(stats.index.staleChunks)}
+                        value={stats.index.staleChunks.toLocaleString('ru-RU')}
                         tone={stats.index.staleChunks > 0 ? 'warn' : 'good'}
                         hint={
                           stats.index.staleChunks > 0

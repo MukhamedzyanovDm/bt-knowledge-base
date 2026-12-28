@@ -1,4 +1,5 @@
 import { Article, ArticleListItem, AIAnswer, DashboardStats } from '../types';
+import { withDemoStats } from '../data/mock-stats';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
@@ -115,5 +116,6 @@ export async function fetchStats(): Promise<DashboardStats> {
   if (!response.ok) {
     throw new Error('Failed to fetch stats');
   }
-  return response.json();
+  const data: DashboardStats = await response.json();
+  return withDemoStats(data);
 }

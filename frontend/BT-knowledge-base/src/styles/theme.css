@@ -349,10 +349,37 @@
 .input-heritage::placeholder {
   color: var(--bronze);
 }
+.input-heritage:hover {
+  border-color: var(--bronze);
+}
 .input-heritage:focus {
   outline: none;
   border-color: var(--tertiary);
   box-shadow: 0 0 0 3px rgba(255, 147, 0, 0.3);
+}
+.input-heritage[aria-invalid='true'] {
+  border-color: var(--destructive);
+}
+.input-heritage[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.18);
+}
+
+/* Подсказка об ошибке поля — в стиле тёмной «инверсии» выпадающих списков Heritage */
+.field-tooltip {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  width: fit-content;
+  padding: 6px 10px;
+  background: #232323;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  color: #F8F7F7;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.35;
+  animation: select-heritage-in 0.14s ease-out;
 }
 
 /* Визуальный редактор статьи (Tiptap) */

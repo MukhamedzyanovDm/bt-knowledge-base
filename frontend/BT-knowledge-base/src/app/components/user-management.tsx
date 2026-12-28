@@ -1,5 +1,16 @@
 import { useMemo, useState } from 'react';
-import { UserPlus, CheckCircle, MagnifyingGlass } from '@phosphor-icons/react';
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
+import {
+  UserPlus,
+  CheckCircle,
+  MagnifyingGlass,
+  CaretLeft,
+  CaretRight,
+  DotsThreeVertical,
+  PencilSimple,
+  Trash,
+  Warning,
+} from '@phosphor-icons/react';
 import { PageHeader } from './ui/page-header';
 import { HeritageSelect } from './ui/heritage-select';
 import {
@@ -9,6 +20,16 @@ import {
   DialogTitle,
   DialogDescription,
 } from './ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from './ui/alert-dialog';
 import { DEPARTMENTS } from '../data/departments';
 import { useAuth } from '../auth';
 import { AccessDenied } from './access-denied';
@@ -22,6 +43,7 @@ import {
 } from '../data/users';
 
 const ROLE_OPTIONS: UserRole[] = ['reader', 'editor', 'admin'];
+const PAGE_SIZE = 10;
 
 const STATUS_STYLES: Record<AppUser['status'], string> = {
   active: 'text-[#1F7A4D]',
@@ -41,7 +63,10 @@ function UsersContent() {
   const [users, setUsers] = useState<AppUser[]>(MOCK_USERS);
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<'all' | UserRole>('all');
+  const [page, setPage] = useState(1);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<AppUser | null>(null);
+  const [userToDelete, setUserToDelete] = useState<AppUser | null>(null);
   const [notice, setNotice] = useState('');
 
   // Поля формы приглашения
@@ -74,6 +99,13 @@ function UsersContent() {
     );
   });
 
+  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageStart = (currentPage - 1) * PAGE_SIZE;
+  const paginatedUsers = filteredUsers.slice(pageStart, pageStart + PAGE_SIZE);
+  const visibleFrom = filteredUsers.length === 0 ? 0 : pageStart + 1;
+  const visibleTo = Math.min(filteredUsers.length, pageStart + PAGE_SIZE);
+
   const updateRole = (id: string, role: UserRole) => {
     setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, role } : u)));
   };
@@ -89,6 +121,7 @@ function UsersContent() {
   };
 
   const openInvite = () => {
+    setEditingUser(null);
     setInviteName('');
     setInviteEmail('');
     setInviteDepartment(DEPARTMENTS[0].name);
@@ -96,11 +129,39 @@ function UsersContent() {
     setIsInviteOpen(true);
   };
 
+  const openEdit = (user: AppUser) => {
+    setEditingUser(user);
+    setInviteName(user.name);
+    setInviteEmail(user.email);
+    setInviteDepartment(user.department);
+    setInviteRole(user.role);
+    setIsInviteOpen(true);
+  };
+
+  const showNotice = (text: string) => {
+    setNotice(text);
+    window.setTimeout(() => setNotice(''), 4000);
+  };
+
   const handleInvite = (e: React.FormEvent) => {
     e.preventDefault();
     const name = inviteName.trim();
     const email = inviteEmail.trim();
     if (!name || !email) return;
+
+    if (editingUser) {
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === editingUser.id
+            ? { ...u, name, email, department: inviteDepartment, role: inviteRole }
+            : u,
+        ),
+      );
+      setIsInviteOpen(false);
+      setEditingUser(null);
+      showNotice(`Данные сотрудника ${name} обновлены`);
+      return;
+    }
 
     const newUser: AppUser = {
       id: `u-${Date.now()}`,
@@ -112,9 +173,17 @@ function UsersContent() {
     };
 
     setUsers((prev) => [newUser, ...prev]);
+    setPage(1);
     setIsInviteOpen(false);
-    setNotice(`Приглашение отправлено на ${email}`);
-    window.setTimeout(() => setNotice(''), 4000);
+    showNotice(`Приглашение отправлено на ${email}`);
+  };
+
+  const handleDeleteUser = () => {
+    if (!userToDelete) return;
+    const deleted = userToDelete;
+    setUsers((prev) => prev.filter((u) => u.id !== deleted.id));
+    setUserToDelete(null);
+    showNotice(`Сотрудник ${deleted.name} удалён`);
   };
 
   return (
@@ -123,9 +192,15 @@ function UsersContent() {
         title="Пользователи"
         subtitle={`Доступы · ${users.length} сотрудников`}
         searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
+        setSearchQuery={(value) => {
+          setSearchQuery(value);
+          setPage(1);
+        }}
         searchPlaceholder="Поиск по имени, email или отделу..."
-        onClearSearch={() => setSearchQuery('')}
+        onClearSearch={() => {
+          setSearchQuery('');
+          setPage(1);
+        }}
         action={{
           label: 'Пригласить сотрудника',
           icon: UserPlus,
@@ -142,7 +217,10 @@ function UsersContent() {
               <button
                 key={tab.key}
                 type="button"
-                onClick={() => setRoleFilter(tab.key)}
+                onClick={() => {
+                  setRoleFilter(tab.key);
+                  setPage(1);
+                }}
                 className={`relative whitespace-nowrap pb-3.5 pt-4 font-display text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors ${
                   active ? 'text-foreground' : 'text-bronze hover:text-foreground'
                 }`}
@@ -181,24 +259,25 @@ function UsersContent() {
             ) : (
               <>
                 {/* Column headers (desktop) */}
-                <div className="hidden lg:grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_170px_190px] gap-x-6 pb-3 label-caps text-[11px] text-bronze">
+                <div className="hidden lg:grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_170px_190px_36px] gap-x-6 pb-3 label-caps text-[11px] text-bronze">
                   <span>Сотрудник</span>
                   <span>Отдел</span>
                   <span>Роль</span>
                   <span>Доступ</span>
+                  <span aria-hidden="true" />
                 </div>
 
-                {filteredUsers.map((user) => {
+                {paginatedUsers.map((user) => {
                   const isActive = user.status === 'active';
                   const isInvited = user.status === 'invited';
                   return (
                     <div
                       key={user.id}
-                      className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_170px_190px] items-center gap-x-6 gap-y-2.5 py-4 border-b border-border"
+                      className="relative group -mx-4 grid grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_170px_190px_36px] items-center gap-x-6 gap-y-2.5 py-4 pl-4 pr-14 lg:pr-4 border-b border-border transition-colors hover:bg-card"
                     >
                       {/* Employee */}
                       <div className="min-w-0">
-                        <div className="text-[15.5px] font-medium leading-snug tracking-[-0.01em] text-foreground">
+                        <div className="text-[15.5px] font-medium leading-snug tracking-[-0.01em] text-foreground group-hover:text-tertiary-text transition-colors">
                           {user.name}
                         </div>
                         <div className="text-[12.5px] text-bronze mt-0.5 truncate">{user.email}</div>
@@ -245,24 +324,113 @@ function UsersContent() {
                           {STATUS_LABELS[user.status]}
                         </span>
                       </div>
+
+                      {/* Row actions */}
+                      <DropdownMenu.Root modal={false}>
+                        <DropdownMenu.Trigger asChild>
+                          <button
+                            type="button"
+                            aria-label={`Действия с сотрудником «${user.name}»`}
+                            className="absolute right-0 top-3 lg:static lg:justify-self-end p-2 rounded-sm text-bronze hover:text-foreground hover:bg-secondary focus-visible:text-foreground focus-visible:bg-secondary transition-colors"
+                          >
+                            <DotsThreeVertical weight="bold" className="w-[17px] h-[17px]" aria-hidden="true" />
+                          </button>
+                        </DropdownMenu.Trigger>
+                        <DropdownMenu.Portal>
+                          <DropdownMenu.Content align="end" sideOffset={4} collisionPadding={8} className="row-menu-content">
+                            <DropdownMenu.Item className="row-menu-item" onSelect={() => openEdit(user)}>
+                              <PencilSimple weight="bold" className="row-menu-icon" aria-hidden="true" />
+                              Редактировать
+                            </DropdownMenu.Item>
+                            <DropdownMenu.Item
+                              className="row-menu-item row-menu-item--danger"
+                              onSelect={() => setUserToDelete(user)}
+                            >
+                              <Trash weight="bold" className="row-menu-icon" aria-hidden="true" />
+                              Удалить
+                            </DropdownMenu.Item>
+                          </DropdownMenu.Content>
+                        </DropdownMenu.Portal>
+                      </DropdownMenu.Root>
                     </div>
                   );
                 })}
+
+                {/* Pagination */}
+                {totalPages > 1 && (
+                  <nav
+                    aria-label="Пагинация списка сотрудников"
+                    className="mt-6 flex flex-wrap items-center justify-between gap-4"
+                  >
+                    <span className="text-[13px] text-bronze tabular-nums">
+                      Показано {visibleFrom}–{visibleTo} из {filteredUsers.length}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setPage(currentPage - 1)}
+                        disabled={currentPage === 1}
+                        aria-label="Предыдущая страница"
+                        className="w-9 h-9 inline-flex items-center justify-center rounded-[4px] border border-border text-bronze hover:border-bronze hover:text-foreground transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-border disabled:hover:text-bronze"
+                      >
+                        <CaretLeft weight="bold" className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                      {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNumber) => {
+                        const active = pageNumber === currentPage;
+                        return (
+                          <button
+                            key={pageNumber}
+                            type="button"
+                            onClick={() => setPage(pageNumber)}
+                            aria-label={`Страница ${pageNumber}`}
+                            aria-current={active ? 'page' : undefined}
+                            className={`w-9 h-9 inline-flex items-center justify-center rounded-[4px] border font-display text-[13px] font-semibold tabular-nums transition-colors ${
+                              active
+                                ? 'border-tertiary bg-[#FFF7EB] text-foreground'
+                                : 'border-border text-bronze hover:border-bronze hover:text-foreground'
+                            }`}
+                          >
+                            {pageNumber}
+                          </button>
+                        );
+                      })}
+                      <button
+                        type="button"
+                        onClick={() => setPage(currentPage + 1)}
+                        disabled={currentPage === totalPages}
+                        aria-label="Следующая страница"
+                        className="w-9 h-9 inline-flex items-center justify-center rounded-[4px] border border-border text-bronze hover:border-bronze hover:text-foreground transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-border disabled:hover:text-bronze"
+                      >
+                        <CaretRight weight="bold" className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </nav>
+                )}
               </>
             )}
           </div>
         </div>
       </div>
 
-      {/* Invite dialog */}
-      <Dialog open={isInviteOpen} onOpenChange={(open) => !open && setIsInviteOpen(false)}>
+      {/* Invite / edit dialog */}
+      <Dialog
+        open={isInviteOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            setIsInviteOpen(false);
+            setEditingUser(null);
+          }
+        }}
+      >
         <DialogContent className="sm:max-w-[480px]">
           <DialogHeader>
             <DialogTitle className="text-[24px] font-bold tracking-[-0.02em] text-foreground">
-              Пригласить сотрудника
+              {editingUser ? 'Редактировать сотрудника' : 'Пригласить сотрудника'}
             </DialogTitle>
             <DialogDescription className="text-[14px] text-bronze leading-relaxed">
-              Сотрудник получит письмо со ссылкой для входа. Роль и доступ можно изменить в любой момент.
+              {editingUser
+                ? 'Измените данные, отдел или роль. Доступ можно включить или отключить в списке.'
+                : 'Сотрудник получит письмо со ссылкой для входа. Роль и доступ можно изменить в любой момент.'}
             </DialogDescription>
           </DialogHeader>
 
@@ -323,13 +491,44 @@ function UsersContent() {
                 Отмена
               </button>
               <button type="submit" className="btn-primary">
-                <UserPlus weight="bold" className="w-4 h-4" aria-hidden="true" />
-                Пригласить
+                {editingUser ? (
+                  'Сохранить'
+                ) : (
+                  <>
+                    <UserPlus weight="bold" className="w-4 h-4" aria-hidden="true" />
+                    Пригласить
+                  </>
+                )}
               </button>
             </div>
           </form>
         </DialogContent>
       </Dialog>
+
+      {/* Delete confirmation */}
+      <AlertDialog open={userToDelete !== null} onOpenChange={(open) => !open && setUserToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2.5 text-[20px] font-semibold text-foreground">
+              <Warning weight="bold" className="w-5 h-5 text-destructive" aria-hidden="true" />
+              Удалить сотрудника?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-[14.5px] leading-relaxed text-bronze">
+              Сотрудник <strong className="font-medium text-foreground">«{userToDelete?.name}»</strong> будет удалён
+              из списка, а его доступ отозван. Это действие необратимо.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="btn-secondary">Отмена</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteUser}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-[4px] font-display text-[13px] font-semibold bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors"
+            >
+              Удалить сотрудника
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
