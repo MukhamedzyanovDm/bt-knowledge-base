@@ -149,6 +149,15 @@
     font-family: var(--font-display);
   }
 
+  /* Preflight Tailwind v4 сбрасывает cursor у кнопок в default — возвращаем pointer */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab']:not([aria-disabled='true']),
+  [role='switch']:not([aria-disabled='true']),
+  summary {
+    cursor: pointer;
+  }
+
   input,
   textarea,
   select {
@@ -263,10 +272,110 @@
   cursor: text;
 }
 
-/* Компактный селект (например, выбор роли в таблице пользователей): без вертикальных отступов */
+/* Кастомный селект Heritage (вместо нативного <select>): триггер повторяет .input-heritage */
+.select-heritage-trigger {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  font-family: var(--font-sans);
+  line-height: 1.35;
+  padding-right: 12px;
+  cursor: pointer;
+}
+.select-heritage-trigger > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.select-heritage-trigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.select-heritage-caret {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--bronze);
+  transition: transform 0.15s ease;
+}
+.select-heritage-trigger[data-state='open'] .select-heritage-caret {
+  transform: rotate(180deg);
+}
+
+.select-heritage-content {
+  z-index: 100;
+  min-width: var(--radix-select-trigger-width);
+  max-height: var(--radix-select-content-available-height);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 10px 28px rgba(35, 35, 35, 0.12), 0 2px 6px rgba(35, 35, 35, 0.06);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  overflow: hidden;
+  transform-origin: var(--radix-select-content-transform-origin);
+  animation: select-heritage-in 0.14s ease-out;
+}
+/* Анимируем opacity/scale, а не transform: Radix позиционирует список через inline transform */
+@keyframes select-heritage-in {
+  from {
+    opacity: 0;
+    scale: 0.98;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+.select-heritage-viewport {
+  padding: 4px;
+  overflow-y: auto;
+}
+.select-heritage-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 8px 32px 8px 12px;
+  border-radius: 3px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--foreground);
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  transition: background-color 0.1s ease;
+}
+.select-heritage-item[data-highlighted] {
+  background: var(--secondary);
+}
+.select-heritage-item[data-state='checked'] {
+  color: var(--tertiary-text);
+  font-weight: 500;
+}
+.select-heritage-item[data-disabled] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.select-heritage-indicator {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  display: inline-flex;
+  transform: translateY(-50%);
+  color: var(--tertiary-text);
+}
+.select-heritage-indicator svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Компактный селект (например, выбор роли в таблице пользователей) */
 .select-compact {
-  padding-top: 0;
-  padding-bottom: 0;
-  padding-left: 12px;
-  padding-right: 30px;
+  width: 150px;
+  height: 36px;
+  padding: 0 10px 0 12px;
+  font-size: 13px;
 }

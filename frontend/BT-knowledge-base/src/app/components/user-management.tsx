@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { UserPlus, CaretDown, CheckCircle, MagnifyingGlass } from '@phosphor-icons/react';
+import { UserPlus, CheckCircle, MagnifyingGlass } from '@phosphor-icons/react';
 import { PageHeader } from './ui/page-header';
+import { HeritageSelect } from './ui/heritage-select';
 import {
   Dialog,
   DialogContent,
@@ -209,25 +210,16 @@ function UsersContent() {
                       {/* Role */}
                       <div>
                         <label className="sr-only" htmlFor={`role-${user.id}`}>Роль</label>
-                        <div className="relative inline-block">
-                          <select
-                            id={`role-${user.id}`}
-                            value={user.role}
-                            onChange={(e) => updateRole(user.id, e.target.value as UserRole)}
-                            className="input-heritage select-compact h-9 text-[13px] appearance-none cursor-pointer w-[150px]"
-                          >
-                            {ROLE_OPTIONS.map((role) => (
-                              <option key={role} value={role}>
-                                {ROLE_LABELS[role]}
-                              </option>
-                            ))}
-                          </select>
-                          <CaretDown
-                            weight="bold"
-                            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-bronze"
-                            aria-hidden="true"
-                          />
-                        </div>
+                        <HeritageSelect
+                          id={`role-${user.id}`}
+                          value={user.role}
+                          onValueChange={(value) => updateRole(user.id, value as UserRole)}
+                          options={ROLE_OPTIONS.map((role) => ({
+                            value: role,
+                            label: ROLE_LABELS[role],
+                          }))}
+                          className="select-compact"
+                        />
                       </div>
 
                       {/* Access */}
@@ -304,44 +296,25 @@ function UsersContent() {
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-2">
                 <label htmlFor="invite-department" className="label-caps text-[11px] text-bronze">Отдел</label>
-                <div className="relative">
-                  <select
-                    id="invite-department"
-                    value={inviteDepartment}
-                    onChange={(e) => setInviteDepartment(e.target.value)}
-                    className="input-heritage appearance-none pr-9 cursor-pointer"
-                  >
-                    {DEPARTMENTS.map((d) => (
-                      <option key={d.slug} value={d.name}>{d.name}</option>
-                    ))}
-                  </select>
-                  <CaretDown
-                    weight="bold"
-                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-bronze"
-                    aria-hidden="true"
-                  />
-                </div>
+                <HeritageSelect
+                  id="invite-department"
+                  value={inviteDepartment}
+                  onValueChange={setInviteDepartment}
+                  options={DEPARTMENTS.map((d) => ({ value: d.name, label: d.name }))}
+                />
               </div>
 
               <div className="flex flex-col gap-2">
                 <label htmlFor="invite-role" className="label-caps text-[11px] text-bronze">Роль</label>
-                <div className="relative">
-                  <select
-                    id="invite-role"
-                    value={inviteRole}
-                    onChange={(e) => setInviteRole(e.target.value as UserRole)}
-                    className="input-heritage appearance-none pr-9 cursor-pointer"
-                  >
-                    {ROLE_OPTIONS.map((role) => (
-                      <option key={role} value={role}>{ROLE_LABELS[role]}</option>
-                    ))}
-                  </select>
-                  <CaretDown
-                    weight="bold"
-                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-bronze"
-                    aria-hidden="true"
-                  />
-                </div>
+                <HeritageSelect
+                  id="invite-role"
+                  value={inviteRole}
+                  onValueChange={(value) => setInviteRole(value as UserRole)}
+                  options={ROLE_OPTIONS.map((role) => ({
+                    value: role,
+                    label: ROLE_LABELS[role],
+                  }))}
+                />
               </div>
             </div>
 

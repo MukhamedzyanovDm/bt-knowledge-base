@@ -8,10 +8,10 @@ import {
   Trash,
   CircleNotch,
   WarningCircle,
-  CaretDown,
   CheckCircle,
 } from '@phosphor-icons/react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from './ui/dialog';
+import { HeritageSelect } from './ui/heritage-select';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -374,23 +374,15 @@ function SettingsContent() {
               <label htmlFor="add-provider" className="label-caps text-[11px] text-bronze">
                 Провайдер
               </label>
-              <div className="relative">
-                <select
-                  id="add-provider"
-                  value={providerKey}
-                  onChange={(e) => handleProviderChange(e.target.value as ProviderKey)}
-                  className="input-heritage appearance-none pr-9 cursor-pointer"
-                >
-                  {(Object.keys(PROVIDER_PRESETS) as ProviderKey[]).map((key) => (
-                    <option key={key} value={key}>{PROVIDER_PRESETS[key].label}</option>
-                  ))}
-                </select>
-                <CaretDown
-                  weight="bold"
-                  className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-bronze"
-                  aria-hidden="true"
-                />
-              </div>
+              <HeritageSelect
+                id="add-provider"
+                value={providerKey}
+                onValueChange={(value) => handleProviderChange(value as ProviderKey)}
+                options={(Object.keys(PROVIDER_PRESETS) as ProviderKey[]).map((key) => ({
+                  value: key,
+                  label: PROVIDER_PRESETS[key].label,
+                }))}
+              />
             </div>
 
             <div className="flex flex-col gap-2">

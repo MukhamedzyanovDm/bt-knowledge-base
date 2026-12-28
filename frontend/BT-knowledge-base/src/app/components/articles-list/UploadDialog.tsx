@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { UploadSimple, CircleNotch, CheckCircle, WarningCircle, CaretDown } from '@phosphor-icons/react';
+import { UploadSimple, CircleNotch, CheckCircle, WarningCircle } from '@phosphor-icons/react';
 import {
   Dialog,
   DialogContent,
@@ -7,6 +7,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '../ui/dialog';
+import { HeritageSelect } from '../ui/heritage-select';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
@@ -103,9 +104,8 @@ export function UploadDialog({ isOpen, onClose, onUploadSuccess }: UploadDialogP
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
-          <div className="label-caps text-[11px] text-bronze">Новая статья</div>
           <DialogTitle className="text-[24px] font-bold tracking-[-0.02em] text-foreground">
-            Загрузить инструкцию
+            Загрузить документ
           </DialogTitle>
           <DialogDescription className="text-[14px] text-bronze leading-relaxed">
             Файл .docx конвертируется в Markdown, картинки извлекаются, статья сразу попадает в каталог и в поиск ИИ.
@@ -118,24 +118,18 @@ export function UploadDialog({ isOpen, onClose, onUploadSuccess }: UploadDialogP
             <label htmlFor="upload-category" className="label-caps text-[11px] text-bronze">
               Категория документа
             </label>
-            <div className="relative">
-              <select
-                id="upload-category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="input-heritage appearance-none pr-10 cursor-pointer"
-                disabled={status === 'uploading'}
-              >
-                <option value="INF">Инструкция (INF)</option>
-                <option value="REG">Регламент (REG)</option>
-                <option value="DOC">Документ (DOC)</option>
-                <option value="PRK">Приказ (PRK)</option>
-              </select>
-              <CaretDown weight="bold"
-                className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-bronze"
-                aria-hidden="true"
-              />
-            </div>
+            <HeritageSelect
+              id="upload-category"
+              value={category}
+              onValueChange={setCategory}
+              disabled={status === 'uploading'}
+              options={[
+                { value: 'INF', label: 'Инструкция (INF)' },
+                { value: 'REG', label: 'Регламент (REG)' },
+                { value: 'DOC', label: 'Документ (DOC)' },
+                { value: 'PRK', label: 'Приказ (PRK)' },
+              ]}
+            />
           </div>
 
           {/* Dropzone */}
