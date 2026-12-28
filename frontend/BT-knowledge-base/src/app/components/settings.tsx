@@ -24,6 +24,7 @@ import {
 } from './ui/alert-dialog';
 import { useAuth } from '../auth';
 import { AccessDenied } from './access-denied';
+import { RagSettingsPanel } from './settings-rag';
 import {
   LlmConnection,
   MOCK_CONNECTIONS,
@@ -54,7 +55,22 @@ export function Settings() {
   return <SettingsContent />;
 }
 
+type SettingsTab = 'structure' | 'llm' | 'rag';
+
+const SETTINGS_TABS: { key: SettingsTab; label: string }[] = [
+  { key: 'structure', label: 'Структура компании' },
+  { key: 'llm', label: 'Настройки LLM' },
+  { key: 'rag', label: 'Индексация и RAG' },
+];
+
+const SETTINGS_SUBTITLES: Record<SettingsTab, string> = {
+  structure: 'Отделы и подразделения компании.',
+  llm: 'Подключения к языковым моделям: провайдеры, модели и токены доступа. Настройки видны только администраторам.',
+  rag: 'Параметры индексации и генерации ответов: качество поиска, размер фрагментов и тонкая настройка LLM.',
+};
+
 function SettingsContent() {
+  const [activeTab, setActiveTab] = useState<SettingsTab>('llm');
   const [connections, setConnections] = useState<LlmConnection[]>(MOCK_CONNECTIONS);
   const [activeId, setActiveId] = useState<string | null>(MOCK_ACTIVE_CONNECTION_ID);
   const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
@@ -188,16 +204,43 @@ function SettingsContent() {
               Настройки
             </h1>
             <p className="text-[14.5px] text-bronze mt-2.5 leading-snug max-w-[620px]">
-              Подключения к языковым моделям: провайдеры, модели и токены доступа. Настройки видны только администраторам.
+              {SETTINGS_SUBTITLES[activeTab]}
             </p>
           </div>
-          <button type="button" onClick={openAddDialog} className="btn-primary shrink-0">
-            <Plus weight="bold" className="w-4 h-4" aria-hidden="true" />
-            Добавить подключение
-          </button>
+          {activeTab === 'llm' && (
+            <button type="button" onClick={openAddDialog} className="btn-primary shrink-0">
+              <Plus weight="bold" className="w-4 h-4" aria-hidden="true" />
+              Добавить подключение
+            </button>
+          )}
         </div>
       </header>
 
+      {/* Tabs */}
+      <div className="px-4 sm:px-8 lg:px-12 border-b border-border flex-shrink-0">
+        <div className="max-w-5xl flex gap-6 sm:gap-8 overflow-x-auto overflow-y-hidden">
+          {SETTINGS_TABS.map((tab) => {
+            const active = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setActiveTab(tab.key)}
+                className={`relative whitespace-nowrap pb-3.5 pt-4 font-display text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors ${
+                  active ? 'text-foreground' : 'text-bronze hover:text-foreground'
+                }`}
+              >
+                {tab.label}
+                {active && (
+                  <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-tertiary" aria-hidden="true" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {activeTab === 'llm' && (
       <div className="flex-1 overflow-y-auto">
         <div className="px-4 sm:px-8 lg:px-12 py-6 sm:py-8 pb-16">
           <div className="max-w-5xl flex flex-col gap-5">
@@ -356,6 +399,9 @@ function SettingsContent() {
           </div>
         </div>
       </div>
+      )}
+
+      {activeTab === 'rag' && <RagSettingsPanel />}
 
       {/* Add connection dialog */}
       <Dialog open={isAddOpen} onOpenChange={(open) => !open && setIsAddOpen(false)}>

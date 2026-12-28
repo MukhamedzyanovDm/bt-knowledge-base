@@ -175,8 +175,9 @@
   line-height: 1.3;
 }
 
-/* Primary-кнопка Heritage: градиент из референса (персиковый верх #F2A469 -> оранжевый низ #E78345),
-   почти чёрный текст #180E06 (контраст 7.0–9.3:1), радиус 8px */
+/* Primary-кнопка Heritage: цвета из Figma (primary-cr) — вертикальный градиент
+   светлый верх #EC9640 -> тёмный низ #EA663C, рамка 1px тем же переходом
+   (светлее/темнее на ступень для читаемости), белый текст, радиус 8px */
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -186,8 +187,10 @@
   padding: 0 20px;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-  background: linear-gradient(180deg, #F2A469 0%, #E78345 100%);
-  color: #180E06;
+  background:
+    linear-gradient(180deg, #EC9640 0%, #EA663C 100%) padding-box,
+    linear-gradient(180deg, #F5AD5C 0%, #C94E2A 100%) border-box;
+  color: #FFFFFF;
   font-family: var(--font-display);
   font-size: 13px;
   font-weight: 600;
